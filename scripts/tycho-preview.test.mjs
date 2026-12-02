@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { previewOf } from './tycho-preview.mjs';
+import { previewOf, pickPreview } from './tycho-preview.mjs';
 
 test('previewOf returns the page with its viewer set to a slide, autoplay, and noexport', () => {
   const html = '<!doctype html><html><head></head><body><tycho-viewer></tycho-viewer><script>1</script></body></html>';
@@ -25,4 +25,14 @@ test('a mention of the tag inside a script is ignored', () => {
 
 test('previewOf returns null for a page whose viewer is made in a script', () => {
   assert.equal(previewOf('<body><script type="module">document.body.append(document.createElement("tycho-viewer")); // <tycho-viewer></script></body>'), null);
+});
+
+test('pickPreview takes the preview of the release as it is, then the slide variant, then the page', () => {
+  const page = '<tycho-viewer data-page>';
+  const slide = '<tycho-viewer data-slide>';
+  assert.equal(pickPreview({ preview: '<tycho-viewer kiosk>', slide, page }), '<tycho-viewer kiosk>');
+  assert.equal(pickPreview({ slide, page }), '<tycho-viewer data-slide minimal="slide" autoplay noexport>');
+  assert.equal(pickPreview({ page }), '<tycho-viewer data-page minimal="slide" autoplay noexport>');
+  const scripted = '<script>document.body.append(document.createElement("tycho-viewer"))</script>';
+  assert.equal(pickPreview({ page: scripted }), scripted);
 });

@@ -17,3 +17,12 @@ export function previewOf(html) {
   }
   return null;
 }
+
+// pickPreview returns the preview of a demo. the file <slug>-preview.html of the release is taken unchanged.
+// without it, the slide variant, or else the page, is set by previewOf, and is taken unchanged when previewOf
+// returns null
+export function pickPreview({ preview, slide, page }) {
+  if (preview !== undefined) return preview;
+  const source = slide ?? page;
+  return previewOf(source) ?? source;
+}

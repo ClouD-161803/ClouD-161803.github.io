@@ -1,13 +1,13 @@
 // downloads the pages listed in src/data/tycho.json from the latest release of beeson-group/tycho into
 // public/tycho/<slug>/, which is gitignored. each page is saved as index.html, its poster as poster.png,
-// and its preview as preview.html. the preview is made from <slug>-slide.html when one is attached to the
-// release, and from the page otherwise (see tycho-preview.mjs). the folder of a demo missing from the
-// release is deleted. after a failed request the files of an earlier run are kept and the script exits
-// with 0, hence a build without network still passes
+// and its preview as preview.html. the preview is <slug>-preview.html when one is attached to the release,
+// and is made from <slug>-slide.html or from the page otherwise (see tycho-preview.mjs). the folder of a
+// demo missing from the release is deleted. after a failed request the files of an earlier run are kept
+// and the script exits with 0, hence a build without network still passes
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { previewOf } from './tycho-preview.mjs';
+import { pickPreview } from './tycho-preview.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const demos = JSON.parse(await readFile(path.join(root, 'src/data/tycho.json'), 'utf8'));
@@ -49,13 +49,12 @@ for (const { slug } of demos) {
   try {
     const page = await download(assets.get(`${slug}.html`));
     const poster = await download(assets.get(`${slug}.png`));
-    const slide = assets.has(`${slug}-slide.html`) ? (await download(assets.get(`${slug}-slide.html`))).toString('utf8') : page.toString('utf8');
-    const preview = previewOf(slide);
-    if (preview === null) console.warn(`fetch-tycho: the viewer of ${slug} is made in a script, hence its preview is the page with every control`);
+    const text = async (name) => (assets.has(name) ? (await download(assets.get(name))).toString('utf8') : undefined);
+    const preview = pickPreview({ preview: await text(`${slug}-preview.html`), slide: await text(`${slug}-slide.html`), page: page.toString('utf8') });
     await mkdir(dir, { recursive: true });
     await writeFile(path.join(dir, 'index.html'), page);
     await writeFile(path.join(dir, 'poster.png'), poster);
-    await writeFile(path.join(dir, 'preview.html'), preview ?? slide);
+    await writeFile(path.join(dir, 'preview.html'), preview);
     shown.push(slug);
   } catch (error) {
     console.warn(`fetch-tycho: ${slug} not downloaded (${reason(error)}), the earlier download is kept`);
