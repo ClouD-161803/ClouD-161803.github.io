@@ -13,4 +13,5 @@ export const nav: NavItem[] = [
   { label: 'photography', href: '/photography/' },
   { label: 'art', href: '/art/' },
   { label: 'music', href: '/music/' },
+  { label: 'tycho', href: '/tycho/' },
 ];
