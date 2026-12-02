@@ -1,22 +1,22 @@
 [
   {
     "slug": "broucke",
-    "title": "Broucke's periodic orbits",
-    "description": "Families 7, 8, and 11 of the elliptic restricted three-body problem, after Broucke (1969), in five frames."
+    "title": "ER3BP families",
+    "description": "Periodic orbit families 7, 8, and 11 from Broucke 1969's paper, in the elliptic restricted three-body problem, shown in five reference frames."
   },
   {
     "slug": "s-to-z",
-    "title": "From s to z",
-    "description": "The map z = eˢᵀ from the s-plane to the z-plane, and the magnitude surfaces of the Laplace and Z-transforms."
+    "title": "Complex domains",
+    "description": "A visualization of the complex-to-complex mapping z = eˢᵀ: in this one simple figure, you can show the Laplace transform, Z transform, Fourier transform, Fourier series, discrete-time Fourier transform, and discrete Fourier transform (best known as the fast Fourier transform)."
   },
   {
     "slug": "periodic-orbit-catalog",
     "title": "Periodic orbit catalog",
-    "description": "JPL's catalog of three-body periodic orbits, with the stability and the bifurcations of every family."
+    "description": "Extending and enhancing JPL's catalog of circular restricted three-body periodic orbits, also adding stability and the bifurcation information for every family."
   },
   {
     "slug": "manifolds",
     "title": "Invariant manifolds",
-    "description": "The stable and unstable manifolds of an L1 halo and of the L1 and L2 Lyapunov orbits of the Earth-Moon system, in 3D."
+    "description": "The stable and unstable manifolds of an L1 halo and of the L1 and L2 Lyapunov orbits of the Earth-Moon system."
   }
 ]
