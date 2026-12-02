@@ -13,5 +13,20 @@
     "slug": "periodic-orbit-catalog",
     "title": "Periodic orbit catalog",
     "description": "JPL's catalog of three-body periodic orbits, with the stability and the bifurcations of every family."
+  },
+  {
+    "slug": "manifolds",
+    "title": "Invariant manifolds",
+    "description": "The stable and unstable manifolds of an L1 halo and of the L1 and L2 Lyapunov orbits of the Earth-Moon system, in 3D."
+  },
+  {
+    "slug": "zeta",
+    "title": "The Riemann zeta function",
+    "description": "The σ + jω plane, with the critical strip and the critical line, morphed into its image under the Riemann zeta function."
+  },
+  {
+    "slug": "board",
+    "title": "Sketch board",
+    "description": "The Earth-Moon rotating frame with its five libration points, on which you sketch a trajectory with the pencil."
   }
 ]
