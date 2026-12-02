@@ -1,0 +1,17 @@
+[
+  {
+    "slug": "broucke",
+    "title": "Broucke's periodic orbits",
+    "description": "Families 7, 8, and 11 of the elliptic restricted three-body problem, after Broucke (1969), in five frames."
+  },
+  {
+    "slug": "s-to-z",
+    "title": "From s to z",
+    "description": "The map z = eˢᵀ from the s-plane to the z-plane, and the magnitude surfaces of the Laplace and Z-transforms."
+  },
+  {
+    "slug": "periodic-orbit-catalog",
+    "title": "Periodic orbit catalog",
+    "description": "JPL's catalog of three-body periodic orbits, with the stability and the bifurcations of every family."
+  }
+]
