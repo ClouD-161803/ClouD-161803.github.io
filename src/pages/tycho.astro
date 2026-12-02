@@ -1,0 +1,403 @@
+---
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import Base from '../layouts/Base.astro';
+import SectionNav from '../components/SectionNav.astro';
+import demos from '../data/tycho.json';
+
+// the pages are downloaded before the build (see scripts/fetch-tycho.mjs), and a demo is shown only if
+// its page is in the latest TyCHO release. the first demo is on the stage in the HTML, and the demo
+// named in the URL hash is put on the stage once the page has loaded
+const shown = demos.filter((demo) => existsSync(path.join(process.cwd(), 'public/tycho', demo.slug, 'index.html')));
+const first = shown[0];
+---
+
+<Base title="TyCHO" description="Interactive pages of trajectories by Claudio Vestini, built with TyCHO." width="wide">
+  <SectionNav current="/tycho/" />
+  <p class="quiet">
+    Interactive pages I built with <a href="https://github.com/beeson-group/tycho">TyCHO</a>, the Beeson group's library for
+    animated pictures of trajectories. Each one can be opened as a full page, with all of its controls.
+  </p>
+  {
+    first ? (
+      <figure class="stage" data-stage data-demos={JSON.stringify(shown)}>
+        <div class="stage-screen">
+          <img
+            class="stage-poster"
+            src={`/tycho/${first.slug}/poster.png`}
+            alt={`A still of ${first.title}`}
+            width="1280"
+            height="720"
+            decoding="async"
+          />
+          <button type="button" class="stage-cover" hidden>
+            <span>tap to interact</span>
+          </button>
+        </div>
+        <figcaption class="stage-caption" aria-live="polite">
+          <h2 class="stage-title">{first.title}</h2>
+          <p class="stage-description">{first.description}</p>
+          <a class="stage-open" href={`/tycho/${first.slug}/`} data-astro-reload data-astro-prefetch="false">
+            open full page
+          </a>
+        </figcaption>
+      </figure>
+    ) : (
+      <p class="quiet">Nothing here yet.</p>
+    )
+  }
+  {
+    shown.length > 1 && (
+      <ul class="picks" aria-label="all demos">
+        {shown.map((demo, i) => (
+          <li class="slide-enter" style={`--enter-stage:${Math.min(i, 12)}`}>
+            <a
+              class="pick"
+              href={`#${demo.slug}`}
+              data-slug={demo.slug}
+              aria-current={demo.slug === first.slug ? 'true' : 'false'}
+            >
+              <img
+                class="pick-thumb"
+                src={`/tycho/${demo.slug}/poster.png`}
+                alt=""
+                width="1280"
+                height="720"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="pick-text">
+                <span class="pick-title">{demo.title}</span>
+                <span class="pick-description">{demo.description}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</Base>
+
+<style>
+  .stage {
+    margin-top: 2.5rem;
+  }
+
+  /* 12 px is the corner radius of the embeds on the music page */
+  .stage-screen {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    background: var(--color-surface);
+  }
+
+  .stage-poster,
+  .stage-screen :global(iframe),
+  .stage-cover {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .stage-poster {
+    object-fit: cover;
+  }
+
+  .stage-screen :global(iframe) {
+    display: block;
+    border: 0;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .stage-screen :global(iframe.live) {
+    opacity: 1;
+  }
+
+  .stage-cover {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .stage-cover[hidden] {
+    display: none;
+  }
+
+  .stage-cover span {
+    padding: 0.45rem 1rem;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-void) 80%, transparent);
+    font-size: var(--fs-1);
+  }
+
+  .stage-cover:focus-visible {
+    outline-offset: -4px;
+    border-radius: 12px;
+  }
+
+  /* the global figcaption style is meant for a small gray line, and this one is the title block */
+  .stage-caption {
+    display: grid;
+    grid-template-areas: 'title' 'description' 'open';
+    gap: 0.2rem;
+    margin-top: 1rem;
+    font-size: var(--fs-1);
+    color: var(--color-subtle);
+  }
+
+  /* the weight of the names on the music page and of the titles in the index below */
+  .stage-title {
+    grid-area: title;
+    font-size: var(--fs-3);
+    font-weight: 400;
+    color: var(--color-text);
+  }
+
+  .stage-description {
+    grid-area: description;
+  }
+
+  .stage-open {
+    grid-area: open;
+    justify-self: start;
+    margin-top: 0.35rem;
+    color: var(--color-subtle);
+  }
+
+  @media (min-width: 40em) {
+    .stage-caption {
+      grid-template-columns: 1fr auto;
+      grid-template-areas: 'title open' 'description description';
+      column-gap: 2rem;
+    }
+
+    .stage-open {
+      align-self: baseline;
+      margin-top: 0;
+    }
+  }
+
+  .picks {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 3rem;
+  }
+
+  .pick {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .pick-thumb {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border: 1px solid var(--color-line);
+    border-radius: 6px;
+    background: var(--color-surface);
+    transition: border-color 0.2s;
+  }
+
+  .pick:hover .pick-thumb,
+  .pick[aria-current='true'] .pick-thumb {
+    border-color: var(--color-muted);
+  }
+
+  .pick-text {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .pick-title {
+    justify-self: start;
+    padding-bottom: 0.1em;
+    border-bottom: 2px solid transparent;
+    color: var(--color-subtle);
+    transition: color 0.2s;
+  }
+
+  .pick:hover .pick-title {
+    color: var(--color-text);
+  }
+
+  /* the demo on the stage is marked with the underline of the current page link in the header */
+  .pick[aria-current='true'] .pick-title {
+    color: var(--color-text);
+    border-bottom-color: var(--color-mark);
+  }
+
+  .pick-description {
+    font-size: var(--fs-0);
+    color: var(--color-muted);
+  }
+
+
+  @media (min-width: 56em) {
+    .picks {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .pick {
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stage-screen :global(iframe),
+    .pick-thumb,
+    .pick-title {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  type Demo = { slug: string; title: string; description: string };
+  let controller: AbortController | undefined;
+
+  // the stage is the only live viewer. its iframe is loaded within 200 px of the viewport, and on a
+  // touch screen only after a tap on the poster. the poster is shown again once the stage is out of
+  // view, hence a visitor who scrolls the page with a finger never ends up inside the viewer. the viewer
+  // is kept out of the tab order, since a keyboard user would otherwise tab through dozens of its
+  // controls before reaching the links below, and every control is on the full page. setup is bound on
+  // the first parse and on every page load, since pages are swapped in place on navigation (ClientRouter)
+  function setup() {
+    const stage = document.querySelector<HTMLElement>('[data-stage]');
+    if (!stage || stage.dataset.bound !== undefined) return;
+    stage.dataset.bound = '';
+    controller?.abort();
+    controller = new AbortController();
+    const { signal } = controller;
+
+    const demos: Demo[] = JSON.parse(stage.dataset.demos!);
+    const screen = stage.querySelector<HTMLElement>('.stage-screen')!;
+    const poster = stage.querySelector<HTMLImageElement>('.stage-poster')!;
+    const cover = stage.querySelector<HTMLButtonElement>('.stage-cover')!;
+    const title = stage.querySelector<HTMLElement>('.stage-title')!;
+    const description = stage.querySelector<HTMLElement>('.stage-description')!;
+    const open = stage.querySelector<HTMLAnchorElement>('.stage-open')!;
+    const picks = document.querySelectorAll<HTMLAnchorElement>('.pick[data-slug]');
+    const touch = matchMedia('(hover: none) and (pointer: coarse)').matches;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+    let current = demos[0];
+    let near = false;
+    let armed = !touch;
+
+    const fromHash = () => demos.find((demo) => `#${demo.slug}` === location.hash) ?? demos[0];
+
+    function load() {
+      if (!near || !armed || screen.querySelector('iframe')) return;
+      const frame = document.createElement('iframe');
+      frame.title = `${current.title}, live preview`;
+      frame.tabIndex = -1;
+      frame.addEventListener('load', () => {
+        frame.classList.add('live');
+        guardWheel(frame);
+      });
+      frame.src = `/tycho/${current.slug}/preview.html`;
+      screen.append(frame);
+    }
+
+    function rest() {
+      screen.querySelector('iframe')?.remove();
+      armed = !touch;
+      cover.hidden = armed;
+    }
+
+    // the main thread is busy while a preview is parsed, and a smooth scroll stutters meanwhile. hence
+    // after a pick below the stage, the viewer is loaded only once the scroll up to the stage has ended
+    function show(demo: Demo, afterScroll = false) {
+      if (demo === current && screen.querySelector('iframe')) return;
+      current = demo;
+      rest();
+      poster.src = `/tycho/${demo.slug}/poster.png`;
+      poster.alt = `A still of ${demo.title}`;
+      title.textContent = demo.title;
+      description.textContent = demo.description;
+      open.href = `/tycho/${demo.slug}/`;
+      for (const pick of picks) pick.setAttribute('aria-current', String(pick.dataset.slug === demo.slug));
+      if (!afterScroll) return load();
+      const go = () => {
+        clearTimeout(timer);
+        removeEventListener('scrollend', go);
+        load();
+      };
+      const timer = setTimeout(go, 1000);
+      addEventListener('scrollend', go, { once: true, signal });
+    }
+
+    cover.addEventListener('click', () => {
+      armed = near = true;
+      cover.hidden = true;
+      load();
+    });
+
+    for (const pick of picks) {
+      pick.addEventListener('click', (event) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const demo = demos.find((item) => item.slug === pick.dataset.slug);
+        if (!demo) return;
+        history.replaceState(history.state, '', `#${demo.slug}`);
+        const { top, bottom } = stage.getBoundingClientRect();
+        const away = top < 0 || bottom > innerHeight;
+        if (away) stage.scrollIntoView({ block: 'nearest', behavior: reduced.matches ? 'auto' : 'smooth' });
+        show(demo, away);
+      });
+    }
+
+    window.addEventListener('hashchange', () => show(fromHash()), { signal });
+    document.addEventListener('astro:before-swap', () => controller?.abort(), { signal });
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const { isIntersecting } = entries[entries.length - 1];
+          if (isIntersecting && !near) {
+            near = true;
+            load();
+          }
+          if (!isIntersecting && touch) rest();
+        },
+        { rootMargin: touch ? '0px' : '200px 0px' },
+      );
+      observer.observe(screen);
+      signal.addEventListener('abort', () => observer.disconnect());
+    } else {
+      near = true;
+    }
+
+    show(fromHash());
+  }
+
+  // wheel events are kept from the viewer until a click in it, and again once the pointer is outside
+  // it. hence a visitor who turns the wheel over the stage scrolls the page instead of zooming the view
+  function guardWheel(frame: HTMLIFrameElement) {
+    const inner = frame.contentWindow;
+    if (!inner) return;
+    let engaged = false;
+    inner.addEventListener('pointerdown', () => (engaged = true), true);
+    inner.document.documentElement.addEventListener('mouseleave', () => (engaged = false));
+    inner.addEventListener('wheel', (event) => engaged || event.stopImmediatePropagation(), { capture: true });
+  }
+
+  setup();
+  document.addEventListener('astro:page-load', setup);
+</script>
