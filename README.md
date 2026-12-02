@@ -22,11 +22,11 @@ npm run build
 node --test
 ```
 
-These install the dependencies from `package-lock.json`, start the dev server, write the static site into `dist/`, and run the tests of the caption parser, of the Instagram export import, of the talk head parser, and of the background drawing, respectively. The `prebuild` script runs `scripts/fetch-github.mjs` and `scripts/fetch-talks.mjs` before every build, and `npm run preview` serves `dist/` locally.
+These install the dependencies from `package-lock.json`, start the dev server, write the static site into `dist/`, and run the tests, respectively. The tests are those of the caption parser, of the Instagram export import, of the talk head parser, of the preview of a TyCHO page, and of the background drawing. The `prebuild` script runs `scripts/fetch-github.mjs`, `scripts/fetch-talks.mjs`, and `scripts/fetch-tycho.mjs` before every build, and `npm run preview` serves `dist/` locally.
 
 ## Layout of the repository
 
-- `src/pages/` holds one file per route: the about page, the publications, projects, essays, talks, photography, art, and music pages, and the not-found page.
+- `src/pages/` holds one file per route: the about page, the publications, projects, essays, talks, photography, art, music, and TyCHO pages, and the not-found page.
 - `src/layouts/Base.astro` is the single layout, with the fonts, the page metadata, the header, and the background canvas.
 - `src/components/` holds the header, the row of section names, the prose wrapper, the gallery and lightbox of the photography and art pages, and the background canvas.
 - `src/content/` holds the essays and `about.md`, the text of the about page.
@@ -35,7 +35,7 @@ These install the dependencies from `package-lock.json`, start the dev server, w
 - `src/assets/` holds the portrait, the monogram, the Beeson Group logo, and the optimized photographs written by the import scripts.
 - `src/styles/global.css` is the single stylesheet, with the design tokens at its top.
 - `scripts/` holds the import and fetch scripts and their tests.
-- `public/` is copied into `dist/` unchanged, with the PDFs under `files/`, the favicons, `robots.txt`, and `CNAME`.
+- `public/` is copied into `dist/` unchanged, with the PDFs under `files/`, the favicons, `robots.txt`, and `CNAME`. The TyCHO pages are downloaded into `public/tycho/` before every build, and this folder is gitignored.
 - `astro.config.mjs` sets the site URL, the sitemap, and the `redirects` map, which keeps the URLs of the previous site reaching their pages.
 
 ## Content
@@ -107,6 +107,18 @@ npm run import:art
 ### A playlist
 
 A playlist is an object in the `playlists` array of `src/data/playlists.json`, with `id`, `name`, `url`, `description`, and `tracks`, where the `id` is the last path segment of the Spotify URL. The page lists the playlists in the order of the file, and `"hidden": true` keeps a playlist in the file but off the page.
+
+### A TyCHO demo
+
+A TyCHO demo is an object in `src/data/tycho.json` with `slug`, `title`, and `description`. Its slug is the name of the page attached to the releases of `beeson-group/tycho`, e.g. `broucke` for `broucke.html` and its poster `broucke.png`. Before every build, the page, the poster, and the slide variant `<slug>-slide.html`, if one is attached, are downloaded from the latest release into `public/tycho/<slug>/` with `scripts/fetch-tycho.mjs`. Only the demos attached to the latest release are shown on the TyCHO page, in the order of the file.
+
+The full page is served at `/tycho/<slug>/`, and its preview at `/tycho/<slug>/preview.html` is shown on the stage of the TyCHO page. In the preview, the viewer is set to `minimal="slide"`, `autoplay`, and `noexport`, i.e. to the controls of a slide, playing on load, and without the export button. A viewer made in a script, e.g. in the periodic orbit catalog, cannot be set this way, and the preview of such a page is the full page until a slide variant is attached to the release. With the daily build, a new release is on the site within a day. After a failed request the earlier download is kept, hence a build without network still passes.
+
+The dev server does not serve the `index.html` of a folder under `public/`, hence open a full page there at `/tycho/<slug>/index.html`. Since the fetch is run before `npm run build` only, run it once before `npm run dev`.
+
+```bash
+npm run fetch:tycho
+```
 
 ## Design
 
