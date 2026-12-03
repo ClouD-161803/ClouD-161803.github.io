@@ -22,7 +22,7 @@ npm run build
 node --test
 ```
 
-These install the dependencies from `package-lock.json`, start the dev server, write the static site into `dist/`, and run the tests, respectively. The tests are those of the caption parser, of the Instagram export import, of the talk head parser, of the preview of a TyCHO page, and of the background drawing. The `prebuild` script runs `scripts/fetch-github.mjs`, `scripts/fetch-talks.mjs`, and `scripts/fetch-tycho.mjs` before every build, and `npm run preview` serves `dist/` locally.
+These install the dependencies from `package-lock.json`, start the dev server, write the static site into `dist/`, and run the tests, respectively. The tests are those of the caption parser, of the Instagram export import, of the talk head parser, of the preview of a TyCHO page, of the reader of a Spotify player, and of the background drawing. The `prebuild` script runs `scripts/fetch-github.mjs`, `scripts/fetch-talks.mjs`, `scripts/fetch-tycho.mjs`, and `scripts/fetch-playlists.mjs` before every build, and `npm run preview` serves `dist/` locally.
 
 ## Layout of the repository
 
@@ -106,7 +106,7 @@ npm run import:art
 
 ### A playlist
 
-A playlist is an object in the `playlists` array of `src/data/playlists.json`, with `id`, `name`, `url`, `description`, and `tracks`, where the `id` is the last path segment of the Spotify URL. The page lists the playlists in the order of the file, and `"hidden": true` keeps a playlist in the file but off the page.
+A playlist is an object in the `playlists` array of `src/data/playlists.json`, with `id`, `name`, `url`, `description`, and `tracks`, where the `id` is the last path segment of the Spotify URL. The page lists the playlists in the order of the file, and `"hidden": true` keeps a playlist in the file but off the page. A Spotify player takes about a second to load, hence the page draws a still of it in its place until it is ready. Before every build `scripts/fetch-playlists.mjs` reads the cover, the owner, and the first tracks of each playlist from its player page into `src/data/playlist-cards.json`, which is committed.
 
 ### A TyCHO demo
 

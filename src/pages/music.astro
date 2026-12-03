@@ -1,7 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import SectionNav from '../components/SectionNav.astro';
+import PlaylistCard from '../components/PlaylistCard.astro';
 import data from '../data/playlists.json';
+import cards from '../data/playlist-cards.json';
 
 const { profile } = data;
 // a playlist with hidden: true stays in the list but off the page
@@ -29,15 +31,20 @@ const playlists = data.playlists.filter((playlist) => !('hidden' in playlist && 
                   </a>
                 </span>
               </figcaption>
-              <iframe
-                class="playlist-embed"
-                data-src={`https://open.spotify.com/embed/playlist/${playlist.id}?theme=0`}
-                title={`${playlist.name} on Spotify`}
-                width="100%"
-                height="352"
-                frameborder="0"
-                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-              />
+              <div class="playlist-frame">
+                {cards[playlist.id as keyof typeof cards] && (
+                  <PlaylistCard name={playlist.name} {...cards[playlist.id as keyof typeof cards]} />
+                )}
+                <iframe
+                  class="playlist-embed"
+                  data-src={`https://open.spotify.com/embed/playlist/${playlist.id}?theme=0`}
+                  title={`${playlist.name} on Spotify`}
+                  width="100%"
+                  height="352"
+                  frameborder="0"
+                  allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                />
+              </div>
             </figure>
           </li>
         ))}
@@ -87,12 +94,33 @@ const playlists = data.playlists.filter((playlist) => !('hidden' in playlist && 
     color: var(--color-subtle);
   }
 
-  /* 12 px matches the corner radius of Spotify's own frame */
-  .playlist-embed {
-    display: block;
-    border: 0;
+  /* 12 px matches the corner radius of Spotify's own frame. the player is drawn over the card once it
+     is ready, and the card shows through it until then */
+  .playlist-frame {
+    position: relative;
+    height: 352px;
+    overflow: hidden;
     border-radius: 12px;
     background: var(--color-surface);
+  }
+
+  .playlist-embed {
+    position: absolute;
+    inset: 0;
+    display: block;
+    border: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .playlist-embed.ready {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .playlist-embed {
+      transition: none;
+    }
   }
 </style>
 
@@ -100,11 +128,36 @@ const playlists = data.playlists.filter((playlist) => !('hidden' in playlist && 
   // the embeds take their source as they come within 400 px of the viewport, so that a visit
   // does not ask Spotify's edge for thirteen players at once, which it answers with 406 after a
   // burst, and so that the browser's own lazy attribute, which breaks the embed in some browsers,
-  // is not needed. bound on every page load, since the client router swaps the page
+  // is not needed. a player is shown once it posts that it is ready, or 2 s after its page has loaded
+  // when it never does. bound on every page load, since the client router swaps the page
+  let controller: AbortController | undefined;
+
   function setup() {
+    controller?.abort();
     const frames = document.querySelectorAll<HTMLIFrameElement>('iframe[data-src]');
     if (frames.length === 0) return;
+    controller = new AbortController();
+    const { signal } = controller;
+
+    const show = (frame: HTMLIFrameElement) => frame.classList.add('ready');
+    window.addEventListener(
+      'message',
+      (event) => {
+        if (event.origin !== 'https://open.spotify.com') return;
+        let data = event.data;
+        try {
+          if (typeof data === 'string') data = JSON.parse(data);
+        } catch {
+          return;
+        }
+        if (data?.type !== 'ready') return;
+        for (const frame of frames) if (frame.contentWindow === event.source) show(frame);
+      },
+      { signal },
+    );
+
     const load = (frame: HTMLIFrameElement) => {
+      frame.addEventListener('load', () => setTimeout(() => show(frame), 2000), { once: true });
       frame.src = frame.dataset.src!;
       delete frame.dataset.src;
     };
@@ -123,6 +176,7 @@ const playlists = data.playlists.filter((playlist) => !('hidden' in playlist && 
       { rootMargin: '400px 0px' },
     );
     frames.forEach((frame) => observer.observe(frame));
+    signal.addEventListener('abort', () => observer.disconnect());
   }
   document.addEventListener('astro:page-load', setup);
 </script>

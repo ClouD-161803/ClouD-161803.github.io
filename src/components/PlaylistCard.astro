@@ -1,0 +1,242 @@
+---
+// a still of the dark Spotify player of a playlist, drawn from the data of scripts/fetch-playlists.mjs,
+// which the music page shows until the player itself is ready. the sizes are those of the player at
+// 352 px, in px since the player does not scale
+interface Props {
+  name: string;
+  cover: string;
+  owner: string;
+  tracks: { title: string; artist: string; duration: string; explicit: boolean }[];
+}
+
+const { name, cover, owner, tracks } = Astro.props;
+---
+
+<div class="card" aria-hidden="true">
+  <div class="card-head">
+    <img class="card-cover" src={cover} alt="" width="112" height="112" decoding="async" />
+    <div class="card-title">
+      <span class="card-name">{name}</span>
+      <span class="card-owner">{owner}</span>
+      <span class="card-save">
+        <svg viewBox="0 0 24 24" width="22" height="22"
+          ><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path
+            d="M12 7v10M7 12h10"
+            stroke="currentColor"
+            stroke-width="1.6"></path></svg
+        >
+        Save on Spotify
+      </span>
+    </div>
+    <svg class="card-logo" viewBox="0 0 24 24" width="22" height="22"
+      ><circle cx="12" cy="12" r="12" fill="#fff"></circle><path
+        d="M6.2 9.3c3.8-1.1 8.3-.8 11.6 1.1M6.8 12.5c3.1-.9 6.8-.6 9.6 1M7.4 15.4c2.5-.7 5.3-.5 7.5.8"
+        fill="none"
+        stroke="#121212"
+        stroke-width="1.6"
+        stroke-linecap="round"></path></svg
+    >
+    <span class="card-badge">Preview</span>
+    <span class="card-controls">
+      <svg viewBox="0 0 16 16" width="16" height="16"><path d="M3 2h2v12H3zM14 2v12L6 8z" fill="currentColor"></path></svg>
+      <svg viewBox="0 0 16 16" width="16" height="16"><path d="M11 2h2v12h-2zM2 2v12l8-6z" fill="currentColor"></path></svg>
+      <svg viewBox="0 0 20 16" width="20" height="16"
+        ><circle cx="3" cy="8" r="1.5" fill="currentColor"></circle><circle cx="10" cy="8" r="1.5" fill="currentColor"
+        ></circle><circle cx="17" cy="8" r="1.5" fill="currentColor"></circle></svg
+      >
+      <svg class="card-play" viewBox="0 0 44 44" width="44" height="44"
+        ><circle cx="22" cy="22" r="22" fill="#fff"></circle><path d="M17 13.5v17l13.5-8.5z" fill="#000"></path></svg
+      >
+    </span>
+  </div>
+  <ol class="card-tracks">
+    {
+      tracks.map((track, i) => (
+        <li>
+          <span class="card-index">{i + 1}</span>
+          <span class="card-track">
+            <span class="card-track-title">{track.title}</span>
+            <span class="card-artist">
+              {track.explicit && <span class="card-explicit">E</span>}
+              {track.artist}
+            </span>
+          </span>
+          <span class="card-duration">{track.duration}</span>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<style>
+  .card {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: #121212;
+    color: #fff;
+    font-family: var(--font-ui);
+    line-height: 1.2;
+    user-select: none;
+  }
+
+  .card-head {
+    position: relative;
+    flex: none;
+    height: 200px;
+    padding: 16px;
+    background: #1f1f1f;
+  }
+
+  .card-cover {
+    position: absolute;
+    top: 16px;
+    left: 17px;
+    width: 112px;
+    height: 112px;
+    border-radius: 6px;
+    object-fit: cover;
+    background: #2a2a2a;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.5);
+  }
+
+  .card-title {
+    position: absolute;
+    top: 48px;
+    left: 145px;
+    right: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .card-name {
+    overflow: hidden;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    mask-image: linear-gradient(to left, transparent, #000 24px);
+  }
+
+  .card-owner {
+    font-size: 14px;
+    color: #b3b3b3;
+  }
+
+  .card-save {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 6px;
+    font-size: 14.5px;
+    white-space: nowrap;
+    letter-spacing: -0.01em;
+  }
+
+  .card-logo {
+    position: absolute;
+    top: 17px;
+    right: 17px;
+  }
+
+  .card-badge {
+    position: absolute;
+    left: 17px;
+    top: 168px;
+    padding: 2px 5px;
+    border-radius: 3px;
+    background: #bcbcbc;
+    color: #121212;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .card-controls {
+    position: absolute;
+    right: 17px;
+    top: 140px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: #b3b3b3;
+  }
+
+  .card-controls svg:not(.card-play) {
+    margin-top: 10px;
+  }
+
+  .card-play {
+    margin-left: 4px;
+  }
+
+  .card-tracks {
+    flex: 1;
+    margin: 0;
+    padding: 10px 0 0;
+    list-style: none;
+    overflow: hidden;
+  }
+
+  .card-tracks li {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    align-items: center;
+    height: 52px;
+    padding-right: 24px;
+    margin: 0;
+  }
+
+  .card-index {
+    font-size: 14px;
+    color: #8a8a8a;
+    text-align: center;
+    padding-left: 12px;
+  }
+
+  .card-track {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding-left: 5px;
+    letter-spacing: -0.01em;
+  }
+
+  .card-track-title,
+  .card-artist {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .card-track-title {
+    font-size: 15px;
+  }
+
+  .card-artist {
+    font-size: 13px;
+    color: #b3b3b3;
+  }
+
+  .card-explicit {
+    display: inline-grid;
+    place-items: center;
+    width: 14px;
+    height: 14px;
+    margin-right: 5px;
+    border-radius: 2px;
+    background: #b3b3b3;
+    color: #121212;
+    font-size: 9px;
+    font-weight: 700;
+    vertical-align: 1px;
+  }
+
+  .card-duration {
+    font-size: 14px;
+    color: #b3b3b3;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
