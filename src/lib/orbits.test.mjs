@@ -140,9 +140,9 @@ test('every scene draws its first segment within half a second', () => {
 });
 
 // the first random draw picks the scene, which pins each one in turn, and the rest of the visit comes
-// from a seeded generator. a scene ends by itself after about twelve seconds of frames, and keeps
+// from a seeded generator. a scene ends by itself after about twenty-four seconds of frames, and keeps
 // within the budget of segments that the page draws once
-test('every scene is traced in about twelve seconds within the segment budget', () => {
+test('every scene is traced in about twenty-four seconds within the segment budget', () => {
   const random = Math.random;
   try {
     for (let scene = 0; scene < SCENES; scene++) {
@@ -160,7 +160,7 @@ test('every scene is traced in about twelve seconds within the segment budget', 
         traceOrbits(canvas, win);
         const frames = win.run();
         assert.ok(ctx.segments >= 2000 && ctx.segments <= 15000, `scene ${scene} seed ${seed} drew ${ctx.segments} segments`);
-        assert.ok(frames >= 700 && frames <= 740, `scene ${scene} seed ${seed} took ${frames} frames`);
+        assert.ok(frames >= 1400 && frames <= 1480, `scene ${scene} seed ${seed} took ${frames} frames`);
       }
     }
   } finally {

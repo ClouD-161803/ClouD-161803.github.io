@@ -22,7 +22,7 @@ let NEAR = 0.15;
 // a constant acceleration along the inertial velocity, zero unless a scene turns an engine on
 let THRUST = 0;
 // seconds in which the longest flight of a scene is traced, which sets the pace of every spacecraft in it
-const DURATION = 12;
+const DURATION = 24;
 // a scene under this many segments has lost a family to a failed continuation and is replaced
 const FEW = 2000;
 
