@@ -1,13 +1,15 @@
 // downloads the pages listed in src/data/tycho.json from the latest release of beeson-group/tycho into
-// public/tycho/<slug>/, which is gitignored. each page is saved as index.html, its poster as poster.png,
-// and its preview as preview.html. the poster is the still of the preview, <slug>-preview.png, when one
-// is attached to the release, and the still of the page, <slug>.png, otherwise. the preview is
+// public/tycho/<slug>/, which is gitignored. each page is saved as index.html, and its preview as
+// preview.html. the poster is the still of the preview, <slug>-preview.png, when one is attached to the
+// release, and the still of the page, <slug>.png, otherwise. it is saved as poster.webp for the stage, and
+// as thumb.webp, 512 px wide, for the row of demos. the preview is
 // <slug>-preview.html when one is attached, and is made from <slug>-slide.html or from the page
 // otherwise (see tycho-preview.mjs). the folder of a demo missing from the release is deleted. after a failed request the files of an earlier run are kept
 // and the script exits with 0, hence a build without network still passes
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
 import { pickPreview } from './tycho-preview.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -54,7 +56,8 @@ for (const { slug } of demos) {
     const preview = pickPreview({ preview: await text(`${slug}-preview.html`), slide: await text(`${slug}-slide.html`), page: page.toString('utf8') });
     await mkdir(dir, { recursive: true });
     await writeFile(path.join(dir, 'index.html'), page);
-    await writeFile(path.join(dir, 'poster.png'), poster);
+    await sharp(poster).webp({ quality: 90 }).toFile(path.join(dir, 'poster.webp'));
+    await sharp(poster).resize(512).webp({ quality: 85 }).toFile(path.join(dir, 'thumb.webp'));
     await writeFile(path.join(dir, 'preview.html'), preview);
     shown.push(slug);
   } catch (error) {

@@ -24,10 +24,10 @@ const first = shown[0];
         <div class="stage-screen">
           <img
             class="stage-poster"
-            src={`/tycho/${first.slug}/poster.png`}
+            src={`/tycho/${first.slug}/poster.webp`}
             alt={`A still of ${first.title}`}
-            width="1280"
-            height="720"
+            width="2044"
+            height="1148"
             decoding="async"
           />
           <button type="button" class="stage-cover" hidden>
@@ -59,10 +59,10 @@ const first = shown[0];
             >
               <img
                 class="pick-thumb"
-                src={`/tycho/${demo.slug}/poster.png`}
+                src={`/tycho/${demo.slug}/thumb.webp`}
                 alt=""
-                width="1280"
-                height="720"
+                width="512"
+                height="288"
                 loading="lazy"
                 decoding="async"
               />
@@ -327,7 +327,7 @@ const first = shown[0];
       if (demo === current && screen.querySelector('iframe')) return;
       current = demo;
       rest();
-      poster.src = `/tycho/${demo.slug}/poster.png`;
+      poster.src = `/tycho/${demo.slug}/poster.webp`;
       poster.alt = `A still of ${demo.title}`;
       title.textContent = demo.title;
       description.textContent = demo.description;
