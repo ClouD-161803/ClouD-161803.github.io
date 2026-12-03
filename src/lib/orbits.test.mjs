@@ -8,7 +8,7 @@ import { traceOrbits } from './orbits.ts';
 const WIDTH = 390;
 const HEIGHT = 744;
 const TOOLBAR = 80;
-const SCENES = 21;
+const SCENES = 19;
 
 function fakes(width = WIDTH, height = HEIGHT) {
   const ctx = {

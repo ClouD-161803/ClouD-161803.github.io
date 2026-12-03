@@ -1,17 +1,17 @@
-// orbits of the circular restricted three-body problem traced on a canvas, one scene per visit drawn at
-// random from twenty-one, in the Earth–Moon system unless said otherwise: nested Lyapunov families, the
-// Moon's neighborhood with its distant retrograde orbits, a manifold wing, halo shells from a slant, the
-// center manifold of a libration point, a sheaf of lunar transfers, quasi-periodic ribbons, resonant
-// rosettes, horseshoes along the Moon's orbit with the L3 family inside, vertical figure-eights, a halo
-// tube, a fan of lunar flybys in the Moon's inertial frame, bundles about Arenstorf's two orbits, Trojan
-// tadpoles about L4 and L5, Lissajous boxes, a lace of L1 and L2 tubes, a funnel of near-rectilinear
-// halos, the families of the Copenhagen problem of two equal masses, a low-thrust whorl, the Hill
-// contours of the Jacobi integral, and the petals of the Sun–Earth tubes about the Earth. a scene is
-// set twice, in opposite corners of the window or about the middle, from two views. the orbits are
-// computed on the spot by a short propagator and corrector and traced in animation frames at the pace
-// of the spacecraft's own flight time, hence a small orbit closes before a large one and a manifold
-// strand appears when it has left its orbit. the drawing is made once, and again when the canvas
-// changes size, as the plum of antfu.me that it replaces
+// orbits of the circular restricted three-body problem traced on a canvas, one scene per visit
+// drawn at random from nineteen, in the Earth–Moon system unless said otherwise: nested Lyapunov
+// families, the Moon's neighborhood with its distant retrograde orbits, a manifold wing, halo
+// shells from a slant, the center manifold of a libration point, a sheaf of lunar transfers,
+// quasi-periodic ribbons, resonant rosettes, horseshoes along the Moon's orbit with the L3 family
+// inside, a halo tube, a fan of lunar flybys in the Moon's inertial frame, bundles about
+// Arenstorf's two orbits, Trojan tadpoles about L4 and L5, Lissajous boxes, a lace of L1 and L2
+// tubes, the families of the Copenhagen problem of two equal masses, a low-thrust whorl, the Hill
+// contours of the Jacobi integral, and the petals of the Sun–Earth tubes about the Earth. a scene
+// is set twice, in opposite corners of the window or about the middle, from two views. the orbits
+// are computed on the spot by a short propagator and corrector and traced in animation frames at
+// the pace of the spacecraft's own flight time, hence a small orbit closes before a large one and a
+// manifold strand appears when it has left its orbit. the drawing is made once, and again when the
+// canvas changes size, as the plum of antfu.me that it replaces
 
 const COLOR = '#88888825';
 // the mass ratio of the system drawn, in the nondimensional rotating frame: the Earth–Moon one to the
@@ -69,10 +69,10 @@ function step(s: Float64Array, h: number): number {
   return dt;
 }
 
-// integrates from s0 until the coordinate axis, y unless given, changes sign for the count-th time
+// integrates from s0 until y changes sign for the count-th time
 // after tmin, or until tmax. the crossing state is moved onto the plane along its velocity, to first
 // order. path and times, if given, receive x, y, z and the time of every point
-function toCrossing(s0: Float64Array, h: number, tmin: number, tmax: number, path?: number[], times?: number[], count = 1, axis = 1) {
+function toCrossing(s0: Float64Array, h: number, tmin: number, tmax: number, path?: number[], times?: number[], count = 1) {
   const s = Float64Array.from(s0);
   let t = 0;
   const record = () => {
@@ -80,11 +80,11 @@ function toCrossing(s0: Float64Array, h: number, tmin: number, tmax: number, pat
     if (times) times.push(t);
   };
   record();
-  let prev = s[axis], left = count;
+  let prev = s[1], left = count;
   for (let n = 0; n < 100000; n++) {
     t += step(s, h);
-    if (t > tmin && (s[axis] === 0 || s[axis] > 0 !== prev > 0) && --left === 0) {
-      const dtc = -s[axis] / s[axis + 3];
+    if (t > tmin && (s[1] === 0 || s[1] > 0 !== prev > 0) && --left === 0) {
+      const dtc = -s[1] / s[4];
       const a = new Float64Array(6);
       accel(s, a);
       for (let i = 0; i < 6; i++) s[i] += dtc * a[i];
@@ -92,7 +92,7 @@ function toCrossing(s0: Float64Array, h: number, tmin: number, tmax: number, pat
       record();
       return { s, t, hit: true };
     }
-    prev = s[axis];
+    prev = s[1];
     record();
     if (t > tmax) return { s, t, hit: false };
   }
@@ -116,15 +116,15 @@ function propagate(s0: Float64Array, h: number, tmax: number, path: number[], ti
 }
 
 // Newton correction of a symmetric orbit. the entries free of s0 are adjusted until the entries target
-// of the state at the count-th crossing of the plane axis = 0, y = 0 unless given, vanish within 1e-6,
+// of the state at the count-th crossing of y = 0 vanish within 1e-6,
 // with the Jacobian built by forward differences. returns the corrected state with the half orbit's path, times and time, or null when
 // no orbit crosses or a Newton step exceeds 0.1, which is how a singular Jacobian shows up
-function correct(s0: Float64Array, free: number[], target: number[], h: number, tmin: number, tmax: number, iters: number, count = 1, axis = 1): Member | null {
+function correct(s0: Float64Array, free: number[], target: number[], h: number, tmin: number, tmax: number, iters: number, count = 1): Member | null {
   const s = Float64Array.from(s0);
   let path: number[] = [], times: number[] = [];
   for (let it = 0; it < iters; it++) {
     path = []; times = [];
-    const base = toCrossing(s, h, tmin, tmax, path, times, count, axis);
+    const base = toCrossing(s, h, tmin, tmax, path, times, count);
     if (!base.hit) return null;
     const f = target.map((i) => base.s[i]);
     if (f.every((v) => Math.abs(v) < 1e-6)) return { s, path, times, t: base.t };
@@ -133,7 +133,7 @@ function correct(s0: Float64Array, free: number[], target: number[], h: number, 
       const d = 1e-6;
       const sp = Float64Array.from(s);
       sp[free[j]] += d;
-      const r = toCrossing(sp, h, tmin, tmax, undefined, undefined, count, axis);
+      const r = toCrossing(sp, h, tmin, tmax, undefined, undefined, count);
       if (!r.hit) return null;
       J.push(target.map((i, k) => (r.s[i] - f[k]) / d));
     }
@@ -149,7 +149,7 @@ function correct(s0: Float64Array, free: number[], target: number[], h: number, 
     for (let j = 0; j < free.length; j++) s[free[j]] -= dx[j];
   }
   path = []; times = [];
-  const r = toCrossing(s, h, tmin, tmax, path, times, count, axis);
+  const r = toCrossing(s, h, tmin, tmax, path, times, count);
   return r.hit ? { s, path, times, t: r.t } : null;
 }
 
@@ -158,8 +158,8 @@ function correct(s0: Float64Array, free: number[], target: number[], h: number, 
 // rest, falling back to guess(v) when a member does not converge. a member whose half period differs
 // from the previous one by more than a third has jumped to another branch and counts as a failure,
 // and a member that fails both ways ends the family. the first skip members are the ramp from a safe
-// seed and are left out. count and axis, the crossing at which a member closes, go to correct()
-function family(guess: (v: number) => Float64Array, p: number, values: number[], free: number[], target: number[], h: number, tmin: (v: number) => number, tmax: (v: number) => number, skip: number, count = 1, axis = 1): Member[] {
+// seed and are left out. count, the crossing at which a member closes, goes to correct()
+function family(guess: (v: number) => Float64Array, p: number, values: number[], free: number[], target: number[], h: number, tmin: (v: number) => number, tmax: (v: number) => number, skip: number, count = 1): Member[] {
   const out: Member[] = [];
   let prev: Member | null = null, prev2: Member | null = null;
   const accept = (r: Member | null) => (r && (!prev || Math.abs(r.t - prev.t) < prev.t / 3) ? r : null);
@@ -169,9 +169,9 @@ function family(guess: (v: number) => Float64Array, p: number, values: number[],
       const s0 = Float64Array.from(prev.s);
       s0[p] = v;
       for (const i of free) s0[i] = prev.s[i] + ((prev.s[i] - prev2.s[i]) / (prev.s[p] - prev2.s[p])) * (v - prev.s[p]);
-      r = accept(correct(s0, free, target, h, tmin(v), tmax(v), 6, count, axis));
+      r = accept(correct(s0, free, target, h, tmin(v), tmax(v), 6, count));
     }
-    if (!r) r = accept(correct(guess(v), free, target, h, tmin(v), tmax(v), 8, count, axis));
+    if (!r) r = accept(correct(guess(v), free, target, h, tmin(v), tmax(v), 8, count));
     if (!r) break;
     out.push(r);
     prev2 = prev;
@@ -288,20 +288,6 @@ function haloFamily(n: number, heights: number[], h: number): Member[] {
   return family(guess, 2, lead.concat(heights), [0, 4], [3, 5], h, () => 0.5, () => 4, lead.length);
 }
 
-// the halo family at L1 or L2 continued past its largest members in the crossing of the x axis beyond
-// the libration point, from the member of the given height toward the Moon, where the members straighten
-// into the near-rectilinear halos. count values are taken down to the crossing end
-function nrhoFamily(n: number, height: number, end: number, count: number, h: number): Member[] {
-  const start = haloFamily(n, [height], h);
-  if (start.length === 0) return [];
-  const guess = (x0: number) => {
-    const s = Float64Array.from(start[0].s);
-    s[0] = x0;
-    return s;
-  };
-  return family(guess, 0, spaced(start[0].s[0], end, count, 1), [2, 4], [3, 5], h, () => 0.3, () => 4, 0);
-}
-
 // a family of p:q resonant orbits, p revolutions of the spacecraft about the Earth for q of the Moon,
 // over the apoapsis distances given, seeded by the Keplerian ellipse of the resonant semi-major axis
 // with its apoapsis on the x axis, on the Moon's side when side is 1 and on the far side when -1, and
@@ -326,30 +312,6 @@ function resonantFamily(p: number, q: number, side: number, apoapses: number[], 
     prev = s[1];
   }
   return family(guess, 0, values, [4], [3], h, () => tmin, () => 1.5 * half, 0, count);
-}
-
-// the vertical Lyapunov family at L1 or L2 over the heights given: standing figure-eights seeded by
-// the vertical oscillation of the linearized motion at the point, which the saddle there would hide
-// from a y = 0 crossing, hence closed where the orbit crosses z = 0 on the x axis, a quarter period
-// from the start. a member holds the quarter path, which halfOrbit() extends to the half orbit
-function verticalFamily(n: number, heights: number[], h: number): Member[] {
-  const xL = lagrange(n);
-  const d1 = Math.abs(xL + MU), d2 = Math.abs(xL - 1 + MU);
-  const nu = Math.sqrt((1 - MU) / (d1 * d1 * d1) + MU / (d2 * d2 * d2)), quarter = Math.PI / 2 / nu;
-  const guess = (z0: number) => {
-    const s = new Float64Array(6);
-    s[0] = xL; s[2] = z0;
-    return s;
-  };
-  const lead = ramp(0.01, heights[0], 1.3);
-  return family(guess, 2, lead.concat(heights), [0, 4], [1, 3], h, () => 0.5 * quarter, () => 3 * quarter, lead.length, 1, 2);
-}
-
-// the half orbit of a member corrected at a quarter period, as the path to the second crossing of y = 0
-function halfOrbit(m: Member, h: number): Member {
-  const path: number[] = [], times: number[] = [];
-  const r = toCrossing(m.s, h, 1.2 * m.t, 4 * m.t, path, times);
-  return { s: m.s, path, times, t: r.t };
 }
 
 // the full closed orbit of a symmetric member, as the half path followed by its mirror image in y and
@@ -628,21 +590,12 @@ export function traceOrbits(canvas: HTMLCanvasElement, win: OrbitsWindow = windo
     return out;
   }
 
-  // J. vertical figure-eights: the vertical Lyapunov family of L1 in one placement and of L2 in the
-  // other, standing eights that lean over as they grow, seen from a low slant near a corner
-  function eights(placement: number): Strand[] {
-    const h = 0.02, k = corner(placement, 0.1 + random() * 0.1, 0.15 + random() * 0.15);
-    const n = (placement + cornerIndex) % 2 === 0 ? 1 : 2;
-    const proj = view(lagrange(n), 0, k.x, k.y, turn(), slant(0.15, 0.6), pixels(0.3, 0.45, false));
-    return verticalFamily(n, spaced(0.05, 0.6, 16, 1.1), h).map((m) => proj(closed(halfOrbit(m, h))));
-  }
-
   // K. a halo tube: the unstable manifold of an L1 or L2 halo orbit, one tube leaving toward the Moon
   // and one away, seen from a slant with the orbit near a corner
   function haloTube(placement: number): Strand[] {
     const h = 0.02, k = corner(placement, 0.12 + random() * 0.1, 0.15 + random() * 0.15);
     const n = (placement + cornerIndex) % 2 === 0 ? 1 : 2;
-    const proj = view(lagrange(n), 0, k.x, k.y, turn(), slant(0.3, 0.9), pixels(0.6, 0.9, false));
+    const proj = view(lagrange(n), 0, k.x, k.y, turn(), slant(0.3, 0.9), pixels(0.9, 1.35, false));
     const fam = haloFamily(n, [0.08 + random() * 0.08], h);
     if (fam.length === 0) return [];
     const orbit = fam[0];
@@ -733,7 +686,7 @@ export function traceOrbits(canvas: HTMLCanvasElement, win: OrbitsWindow = windo
     const d1 = Math.abs(xL + MU), d2 = Math.abs(xL - 1 + MU);
     const c2 = (1 - MU) / (d1 * d1 * d1) + MU / (d2 * d2 * d2);
     const w = Math.sqrt((2 - c2 + Math.sqrt(9 * c2 * c2 - 8 * c2)) / 2), nu = Math.sqrt(c2), kappa = (w * w + 1 + 2 * c2) / (2 * w);
-    const proj = view(xL, 0, k.x, k.y, turn(), slant(0.3, 0.9), pixels(0.6, 0.9, false));
+    const proj = view(xL, 0, k.x, k.y, turn(), slant(0.3, 0.9), pixels(0.9, 1.35, false));
     const out: Strand[] = [];
     for (let i = 0; i < 7; i++) {
       const A = 0.02 + random() * 0.06, B = A * (0.6 + random() * 1.2), phi = turn(), psi = turn();
@@ -761,18 +714,6 @@ export function traceOrbits(canvas: HTMLCanvasElement, win: OrbitsWindow = windo
     for (const f of manifold(one[0], h, 14, false, 4, 0.008)) out.push(proj(f));
     for (const f of manifold(two[0], h, 14, true, 4, 0.008)) out.push(proj(reversed(f)));
     return out;
-  }
-
-  // Q. a funnel of near-rectilinear halos: the L2 halo family continued past the largest halos of D in
-  // the crossing beyond the Moon, down toward it, where the members straighten into tall loops over a
-  // lunar pole, seen from a low slant with the Moon near a corner. the L1 family in the other placement,
-  // as far as it leans over the Moon
-  function nrhoFunnel(placement: number): Strand[] {
-    const h = 0.01, k = corner(placement, 0.12 + random() * 0.1, 0.15 + random() * 0.15);
-    const n = (placement + cornerIndex) % 2 === 0 ? 2 : 1;
-    const proj = view(1 - MU, 0, k.x, k.y, turn(), slant(0.1, 0.45), pixels(0.9, 1.3, false));
-    const members = n === 2 ? nrhoFamily(2, 0.16, 1.02 + random() * 0.01, 22, h) : nrhoFamily(1, 0.15, 0.93, 16, h);
-    return members.map((m) => proj(closed(m)));
   }
 
   // R. the Copenhagen problem, two equal masses: the retrograde families about both nest in one
@@ -922,7 +863,7 @@ export function traceOrbits(canvas: HTMLCanvasElement, win: OrbitsWindow = windo
     });
   }
 
-  const scenes = [lyapunovNest, neighborhood, manifoldWing, haloShells, centerManifold, transferSheaf, ribbons, rosettes, horseshoes, eights, haloTube, flybyFan, arenstorf, tadpoles, lissajous, tubeLace, nrhoFunnel, copenhagen, whorl, hillContours, petals];
+  const scenes = [lyapunovNest, neighborhood, manifoldWing, haloShells, centerManifold, transferSheaf, ribbons, rosettes, horseshoes, haloTube, flybyFan, arenstorf, tadpoles, lissajous, tubeLace, copenhagen, whorl, hillContours, petals];
 
   // the box of the canvas is set in src/styles/global.css to the width of the window and to the large
   // viewport height, which stays put while the browser of a phone hides or shows its toolbar
