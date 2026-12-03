@@ -796,7 +796,8 @@ export function traceOrbits(canvas: HTMLCanvasElement, win: OrbitsWindow = windo
   // S. a thrust whorl: four spacecraft spiralling out from a low orbit about the Earth under a small
   // constant thrust along their velocity until they reach the energy of L1, where the engines stop and
   // they drift through the neck. the Earth sits near a corner, the whorl is drawn only from where its
-  // loops come apart, and the second placement is left empty. a whorl about the Moon under thrust against
+  // loops come apart and its times start there, so that the page does not sit blank while the spacecraft
+  // is still within, and the second placement is left empty. a whorl about the Moon under thrust against
   // the velocity was tried and dropped, since its loops filled a ring too dense for the page
   function whorl(placement: number): Strand[] {
     if (placement === 1) return [];
@@ -810,12 +811,12 @@ export function traceOrbits(canvas: HTMLCanvasElement, win: OrbitsWindow = windo
       s[0] = -MU + r0 * Math.cos(ang); s[1] = r0 * Math.sin(ang); s[3] = -v * Math.sin(ang); s[4] = v * Math.cos(ang);
       THRUST = thrust;
       try {
-        let t = 0, off = 0;
-        path.push(s[0], s[1], s[2]); times.push(0);
+        let t = 0, off = 0, seen = 0;
         while (t < 80) {
           t += step(s, h);
           if (Math.hypot(s[0] + MU, s[1]) > 0.2) {
-            path.push(s[0], s[1], s[2]); times.push(t);
+            if (!seen) seen = t;
+            path.push(s[0], s[1], s[2]); times.push(t - seen);
           }
           if (THRUST !== 0 && jacobi(s) < C1 - 0.004) {
             THRUST = 0; off = t;
@@ -937,11 +938,13 @@ export function traceOrbits(canvas: HTMLCanvasElement, win: OrbitsWindow = windo
 
   // lays out one visit: a scene drawn at random, set in a corner drawn at random and, unless the screen
   // is narrow, in the opposite one, with the center manifold in place of a scene that lost a family.
-  // the pace is set so that the longest flight of the scene lasts DURATION seconds
+  // strands that cannot stroke a chord are dropped, since one without a last time would stop the pace of
+  // the whole scene. the pace is set so that the longest flight of the scene lasts DURATION seconds
   function layout() {
     const pick = Math.floor(random() * scenes.length);
     cornerIndex = Math.floor(random() * 4) | (narrow ? 2 : 0);
-    const place = (scene: (placement: number) => Strand[]) => (narrow ? scene(0) : scene(0).concat(scene(1)));
+    const place = (scene: (placement: number) => Strand[]) =>
+      (narrow ? scene(0) : scene(0).concat(scene(1))).filter((s) => s.times.length > 1);
     strands = place(scenes[pick]);
     const segments = strands.reduce((n, s) => n + s.pts.length / 2 - 1, 0);
     if (segments < FEW) strands = place(centerManifold);

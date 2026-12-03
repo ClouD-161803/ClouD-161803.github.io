@@ -63,11 +63,13 @@ function fakes(width = WIDTH, height = HEIGHT) {
         const due = frames;
         frames = [];
         now += 1000 / 60;
+        win.frame = count;
         for (const fn of due) fn(now);
         count += 1;
       }
       return count;
     },
+    frame: 0,
   };
   return { ctx, canvas, win };
 }
@@ -102,6 +104,39 @@ test('traceOrbits starts over when the canvas changes size', () => {
   win.innerWidth = 800;
   win.resize();
   assert.equal(ctx.starts, 2);
+});
+
+// a scene that goes silent before its first chord leaves the page without a backdrop, as the whorl
+// did while its spacecraft spiralled inside the radius from which it is drawn
+test('every scene draws its first segment within half a second', () => {
+  const random = Math.random;
+  try {
+    for (let scene = 0; scene < SCENES; scene++) {
+      for (const seed of [1, 2, 3]) {
+        const draw = seeded(seed * 7919);
+        let first = true;
+        Math.random = () => {
+          if (first) {
+            first = false;
+            return (scene + 0.5) / SCENES;
+          }
+          return draw();
+        };
+        const { ctx, canvas, win } = fakes(1440, 900);
+        const lineTo = ctx.lineTo.bind(ctx);
+        let at = -1;
+        ctx.lineTo = (...args) => {
+          if (at < 0) at = win.frame;
+          lineTo(...args);
+        };
+        traceOrbits(canvas, win);
+        win.run();
+        assert.ok(at >= 0 && at <= 30, `scene ${scene} seed ${seed} drew nothing for ${at} frames`);
+      }
+    }
+  } finally {
+    Math.random = random;
+  }
 });
 
 // the first random draw picks the scene, which pins each one in turn, and the rest of the visit comes
