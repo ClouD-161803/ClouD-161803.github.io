@@ -3,20 +3,29 @@ import Base from '../layouts/Base.astro';
 import SectionNav from '../components/SectionNav.astro';
 import publications from '../data/publications.json';
 
-// the file runs newest first, and the sort keeps that order whatever is appended later
+// keep newest work first, then group the papers by their publication year
 const sorted = [...publications].sort((a, b) => b.date.localeCompare(a.date));
+const years = new Map<number, typeof sorted>();
+for (const pub of sorted) years.set(pub.year, [...(years.get(pub.year) ?? []), pub]);
 ---
 
 <Base title="Research" description="Research by Claudio Vestini.">
   <SectionNav current="/research/" />
   <section class="publications">
-    <ul class="pub-list">
+    <ul class="posts">
       {
-        sorted.map((pub, i) => (
-          <li class="slide-enter" style={`--enter-stage:${Math.min(i, 12)}`}>
-            <a class="pub-title" href={pub.url}>{pub.title}</a>
-            <span class="pub-authors">{pub.authors}</span>
-            <span class="pub-venue">{pub.venue}, {pub.year}</span>
+        [...years.entries()].map(([year, items]) => (
+          <li class="posts-year">
+            <span class="year-mark" aria-hidden="true">{year}</span>
+            <ul class="pub-list" aria-label={String(year)}>
+              {items.map((pub, i) => (
+                <li class="slide-enter" style={`--enter-stage:${Math.min(i, 12)}`}>
+                  <a class="pub-title" href={pub.url}>{pub.title}</a>
+                  <span class="pub-authors">{pub.authors}</span>
+                  <span class="pub-venue">{pub.venue}</span>
+                </li>
+              ))}
+            </ul>
           </li>
         ))
       }

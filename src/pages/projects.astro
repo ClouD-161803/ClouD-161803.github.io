@@ -7,6 +7,8 @@ import cache from '../data/github-cache.json';
 interface Repo {
   full_name: string;
   html_url: string;
+  created_at: string | null;
+  started_at: string | null;
   description: string | null;
   language: string | null;
   stargazers_count: number;
@@ -36,6 +38,7 @@ const rows = projects.map((project) => {
   const language = repo?.language ?? null;
   const stars = repo?.stargazers_count ?? 0;
   const homepage = repo?.homepage || null;
+  const startedAt = repo?.started_at ?? repo?.created_at ?? null;
   return {
     name: project.name,
     href: repo?.html_url ?? `https://github.com/${key}`,
@@ -46,30 +49,48 @@ const rows = projects.map((project) => {
     stars: stars > 0 ? `${stars} ${stars === 1 ? 'star' : 'stars'}` : null,
     updated: repo?.pushed_at ? monthYear(repo.pushed_at) : null,
     homepage,
+    startedAt,
   };
-});
+}).sort((a, b) => (b.startedAt ?? '').localeCompare(a.startedAt ?? ''));
+
+const years = new Map<number, typeof rows>();
+for (const row of rows) {
+  const year = row.startedAt ? Number(row.startedAt.slice(0, 4)) : 0;
+  years.set(year, [...(years.get(year) ?? []), row]);
+}
 ---
 
 <Base title="Projects" description="Software projects by Claudio Vestini on GitHub.">
   <SectionNav current="/projects/" />
-  <ul class="projects">
+  <ul class="posts">
     {
-      rows.map((row, i) => (
-        <li class="slide-enter" style={`--enter-stage:${Math.min(i, 12)}`}>
-          <a class="project-name" href={row.href}>{row.name}</a>
-          {row.ready ? (
-            <>
-              {row.description && <p class="project-description">{row.description}</p>}
-              <p class="project-meta">
-                {row.language && <span>{row.language}</span>}
-                {row.stars && <span>{row.stars}</span>}
-                {row.updated && <span>updated {row.updated}</span>}
-                {row.homepage && <a href={row.homepage}>{hostOf(row.homepage)}</a>}
-              </p>
-            </>
-          ) : (
-            <p class="project-meta">coming soon</p>
-          )}
+      [...years.entries()].map(([year, items]) => (
+        <li class="posts-year">
+          {year > 0 && <span class="year-mark" aria-hidden="true">{year}</span>}
+          <ul class="projects-list" aria-label={year ? String(year) : 'Undated'}>
+            {items.map((row, i) => (
+              <li class="slide-enter" style={`--enter-stage:${Math.min(i, 12)}`}>
+                <a class="project-name" href={row.href}>{row.name}</a>
+                {row.ready ? (
+                  <>
+                    {row.description && <p class="project-description">{row.description}</p>}
+                    <p class="project-meta">
+                      {row.startedAt && <span>started {monthYear(row.startedAt)}</span>}
+                      {row.language && <span>{row.language}</span>}
+                      {row.stars && <span>{row.stars}</span>}
+                      {row.updated && <span>updated {row.updated}</span>}
+                      {row.homepage && <a href={row.homepage}>{hostOf(row.homepage)}</a>}
+                    </p>
+                  </>
+                ) : (
+                  <p class="project-meta">
+                    {row.startedAt && <span>started {monthYear(row.startedAt)}</span>}
+                    <span>coming soon</span>
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
         </li>
       ))
     }
@@ -77,17 +98,13 @@ const rows = projects.map((project) => {
 </Base>
 
 <style>
-  .projects {
-    margin-top: 2rem;
-  }
-
-  .projects li {
+  .projects-list > li {
     display: flex;
     flex-direction: column;
     gap: 0.3rem;
   }
 
-  .projects li + li {
+  .projects-list > li + li {
     margin-top: 1.75rem;
   }
 

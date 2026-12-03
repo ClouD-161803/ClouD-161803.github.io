@@ -2,6 +2,7 @@
   "ClouD-161803/dykstra-projection": {
     "full_name": "ClouD-161803/dykstra-projection",
     "html_url": "https://github.com/ClouD-161803/dykstra-projection",
+    "created_at": "2024-10-13T16:12:18Z",
     "description": "Project investigating Dykstra's algorithm for Hilbert space projection onto convex sets' intersection",
     "language": "Python",
     "stargazers_count": 1,
@@ -10,11 +11,13 @@
     "size": 40090,
     "topics": [],
     "archived": false,
-    "fetched_at": "2026-11-07T04:17:04.496Z"
+    "started_at": "2024-10-13",
+    "fetched_at": "2026-12-03T04:17:01.857Z"
   },
   "ClouD-161803/solar-system-matlab": {
     "full_name": "ClouD-161803/solar-system-matlab",
     "html_url": "https://github.com/ClouD-161803/solar-system-matlab",
+    "created_at": "2024-10-15T10:54:55Z",
     "description": "Animation of the solar system in MATLAB in both 2D and 3D using real-world NASA data",
     "language": "MATLAB",
     "stargazers_count": 1,
@@ -23,11 +26,13 @@
     "size": 18846,
     "topics": [],
     "archived": false,
-    "fetched_at": "2026-10-22T07:31:41.640Z"
+    "started_at": "2024-10-15",
+    "fetched_at": "2026-12-03T04:17:02.516Z"
   },
   "ClouD-161803/operation-midnight-hammer-stk": {
     "full_name": "ClouD-161803/operation-midnight-hammer-stk",
     "html_url": "https://github.com/ClouD-161803/operation-midnight-hammer-stk",
+    "created_at": "2025-11-23T00:14:13Z",
     "description": "STK Model of the US DOD Midnight Hammer Operation",
     "language": "Shell",
     "stargazers_count": 0,
@@ -36,24 +41,28 @@
     "size": 113635,
     "topics": [],
     "archived": false,
-    "fetched_at": "2026-11-07T04:17:04.852Z"
+    "started_at": "2025-11-23",
+    "fetched_at": "2026-12-03T04:17:03.206Z"
   },
   "beeson-group/tycho": {
     "full_name": "beeson-group/tycho",
     "html_url": "https://github.com/beeson-group/tycho",
+    "created_at": "2026-09-30T00:16:36Z",
     "description": "An open-source toolkit for effortless, interactive astrodynamics HTML visualizations",
     "language": "TypeScript",
-    "stargazers_count": 0,
-    "pushed_at": "2026-11-07T03:24:37Z",
-    "homepage": null,
-    "size": 821,
+    "stargazers_count": 1,
+    "pushed_at": "2026-12-03T02:04:36Z",
+    "homepage": "https://pytycho.readthedocs.io/en/latest/examples/broucke.html",
+    "size": 10670,
     "topics": [],
     "archived": false,
-    "fetched_at": "2026-11-07T04:24:39.959Z"
+    "started_at": "2026-10-01",
+    "fetched_at": "2026-12-03T04:17:03.812Z"
   },
   "beeson-group/pydylan": {
     "full_name": "beeson-group/pydylan",
     "html_url": "https://github.com/beeson-group/pydylan",
+    "created_at": "2022-08-05T02:59:16Z",
     "description": null,
     "language": null,
     "stargazers_count": 1,
@@ -62,19 +71,22 @@
     "size": 0,
     "topics": [],
     "archived": false,
-    "fetched_at": "2026-10-22T07:31:41.681Z"
+    "started_at": "2022-08-05",
+    "fetched_at": "2026-12-03T04:17:04.700Z"
   },
   "beeson-group/slides": {
     "full_name": "beeson-group/slides",
     "html_url": "https://github.com/beeson-group/slides",
-    "description": "Template for Beeson group HTML presentations, built on reveal.js",
+    "created_at": "2026-11-06T13:32:30Z",
+    "description": "Template and editor for Beeson group HTML presentations",
     "language": "JavaScript",
-    "stargazers_count": 0,
-    "pushed_at": "2026-11-07T03:55:47Z",
+    "stargazers_count": 4,
+    "pushed_at": "2026-12-03T02:01:29Z",
     "homepage": "https://beeson-group.github.io/slides/",
-    "size": 2553,
+    "size": 82274,
     "topics": [],
     "archived": false,
-    "fetched_at": "2026-11-07T04:24:40.145Z"
+    "started_at": "2026-11-06",
+    "fetched_at": "2026-12-03T04:17:04.407Z"
   }
 }

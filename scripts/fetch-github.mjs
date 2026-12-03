@@ -14,6 +14,7 @@ const apiBase = process.env.GITHUB_API_BASE ?? 'https://api.github.com';
 const keptFields = [
   'full_name',
   'html_url',
+  'created_at',
   'description',
   'language',
   'stargazers_count',
@@ -53,6 +54,23 @@ async function fetchRepo(owner, name, headers) {
   return response.json();
 }
 
+async function fetchFirstCommitDate(owner, name, headers) {
+  const response = await fetch(`${apiBase}/repos/${owner}/${name}/commits?per_page=1`, {
+    headers,
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status} reading commits`);
+  const link = response.headers.get('link');
+  const last = link?.match(/<([^>]+)>;\s*rel="last"/i)?.[1];
+  const oldest = last
+    ? await fetch(last, { headers, signal: AbortSignal.timeout(15000) })
+    : response;
+  if (!oldest.ok) throw new Error(`HTTP ${oldest.status} reading oldest commit`);
+  const commits = await oldest.json();
+  const date = commits[0]?.commit?.author?.date ?? commits[0]?.commit?.committer?.date;
+  return date ? date.slice(0, 10) : null;
+}
+
 const projects = await readJson(projectsPath, []);
 const cache = await readJson(cachePath, {});
 const writeRaw = await exists(rawDir);
@@ -76,10 +94,20 @@ for (const { owner, name } of projects) {
       console.warn(`fetch-github: ${key} is not public, skipped, ${state}`);
       continue;
     }
+    let startedAt;
+    try {
+      startedAt = await fetchFirstCommitDate(owner, name, headers);
+    } catch (error) {
+      console.warn(`fetch-github: ${key} first commit not read (${error instanceof Error ? error.message : String(error)})`);
+    }
+    const repoCreated = data.created_at?.slice(0, 10) ?? null;
+    if (startedAt && repoCreated && startedAt < repoCreated.slice(0, 4) + '-01-01') startedAt = null;
     const entry = Object.fromEntries(keptFields.map((field) => [field, data[field] ?? null]));
+    entry.started_at = startedAt ?? repoCreated ?? cache[key]?.started_at ?? null;
     // fetched_at moves only with a real change, so a routine build leaves the committed cache untouched
     const previous = cache[key] ?? {};
-    const changed = keptFields.some((field) => JSON.stringify(previous[field] ?? null) !== JSON.stringify(entry[field]));
+    const fields = [...keptFields, 'started_at'];
+    const changed = fields.some((field) => JSON.stringify(previous[field] ?? null) !== JSON.stringify(entry[field]));
     entry.fetched_at = changed || !previous.fetched_at ? new Date().toISOString() : previous.fetched_at;
     if (changed || !previous.fetched_at) refreshed += 1;
     cache[key] = entry;
