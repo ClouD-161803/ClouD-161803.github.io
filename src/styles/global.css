@@ -675,6 +675,7 @@ figcaption {
 }
 
 .projects li + li {
+  padding-top: 0.75rem;
   border-top: 1px solid var(--color-line);
 }
 
