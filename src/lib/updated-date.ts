@@ -3,7 +3,15 @@ import { existsSync } from 'node:fs';
 
 function sourcesFor(pathname: string): string[] {
   const path = pathname.replace(/\/$/, '') || '/';
-  if (path === '/') return ['src/pages/index.astro', 'src/content/about.md', 'src/data/publications.json'];
+  if (path === '/') {
+    return [
+      'src/pages/index.astro',
+      'src/components/TychoPicks.astro',
+      'src/content/about.md',
+      'src/data/publications.json',
+      'src/data/tycho.json',
+    ];
+  }
   if (path === '/404') return ['src/pages/404.astro'];
   if (path === '/research') return ['src/pages/research.astro', 'src/data/publications.json'];
   if (path === '/projects') return ['src/pages/projects.astro', 'src/data/projects.json', 'src/data/github-cache.json'];
