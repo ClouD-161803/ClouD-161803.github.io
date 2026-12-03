@@ -504,6 +504,14 @@ h4 {
   color: var(--color-muted);
 }
 
+@media (max-width: 39.99em) {
+  .section-nav {
+    flex-wrap: nowrap;
+    gap: 0.25rem 0.5rem;
+    font-size: 1.125rem;
+  }
+}
+
 /* page furniture */
 .page-title {
   font-size: var(--fs-4);
