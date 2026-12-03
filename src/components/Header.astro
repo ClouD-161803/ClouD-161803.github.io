@@ -79,3 +79,17 @@ const icons = [
     </ul>
   </nav>
 </header>
+
+<script>
+  // the signature is moved into each new page (transition:persist), and a moved element starts its CSS
+  // animations over. hence its animations are given back the start time they had before the switch, and
+  // it goes on writing where it was
+  const animations = () =>
+    document.querySelector('.site-mark')?.getAnimations({ subtree: true }).filter((a) => a instanceof CSSAnimation) ?? [];
+  let start: CSSNumberish | null | undefined;
+  document.addEventListener('astro:before-swap', () => (start = animations()[0]?.startTime));
+  document.addEventListener('astro:after-swap', () => {
+    if (start == null) return;
+    for (const animation of animations()) animation.startTime = start;
+  });
+</script>
