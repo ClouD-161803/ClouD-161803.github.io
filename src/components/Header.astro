@@ -3,11 +3,12 @@ import { nav } from '../data/nav';
 // his monogram, traced from a pen drawing, which writes itself on stroke by stroke inside the svg.
 // tools/writeon-band.js in website-assets/signature/, beside the checkout, generates the file
 import Signature from '../assets/signature.svg';
-// the page icons are Phosphor Icons in the light weight (MIT), apart from the Saturn of TyCHO, drawn in
-// the same stroke with a smaller ball and a wider ring than the Phosphor planet
+// the page icons are Phosphor Icons in the light weight (MIT), apart from three drawn to its stroke: the
+// hammer of Lucide (ISC) at a thinner stroke, the quill of Remix Icon with its outline thinned by a mask,
+// and the Saturn of TyCHO, with a smaller ball and a wider ring than the Phosphor planet
 import RocketLaunch from '../assets/icons/rocket-launch.svg';
 import Hammer from '../assets/icons/hammer.svg';
-import PenNib from '../assets/icons/pen-nib.svg';
+import Quill from '../assets/icons/quill.svg';
 import Lectern from '../assets/icons/lectern.svg';
 import Camera from '../assets/icons/camera.svg';
 import Palette from '../assets/icons/palette.svg';
@@ -19,7 +20,7 @@ import Saturn from '../assets/icons/saturn.svg';
 const pageIcons: Record<string, typeof RocketLaunch> = {
   '/research/': RocketLaunch,
   '/projects/': Hammer,
-  '/essays/': PenNib,
+  '/essays/': Quill,
   '/talks/': Lectern,
   '/photography/': Camera,
   '/art/': Palette,
