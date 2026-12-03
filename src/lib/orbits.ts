@@ -479,8 +479,7 @@ export function traceOrbits(canvas: HTMLCanvasElement, win: OrbitsWindow = windo
   }
 
   // a pixel set in from a corner of the window by the fractions fx and fy of its sides: the corner drawn
-  // for the visit for the first placement of a scene and the opposite one for the second. a narrow screen
-  // keeps every scene in a bottom corner, below the heading of the page
+  // for the visit for the first placement of a scene and the opposite one for the second
   function corner(placement: number, fx: number, fy: number) {
     const c = placement === 0 ? cornerIndex : cornerIndex ^ 3;
     const right = (c & 1) === 1, bottom = (c & 2) === 2;
@@ -499,11 +498,15 @@ export function traceOrbits(canvas: HTMLCanvasElement, win: OrbitsWindow = windo
 
   // a view shared by the two placements of a scene set about the Earth near the middle of the window,
   // seen from above: the anchor is shifted toward the corner drawn for the visit, and the turn follows
-  // from that corner, so that the placements agree. scale is in units of the window's shorter side
+  // from that corner, so that the placements agree. scale is in units of span()
   function middle(scale: number): Project {
     const dx = (cornerIndex & 1 ? 1 : -1) * 0.12, dy = (cornerIndex & 2 ? 1 : -1) * 0.12;
-    return view(-MU, 0, width * (0.5 + dx), height * (0.5 + dy), cornerIndex * 1.7 + 0.4, Math.PI / 2, scale * Math.min(width, height));
+    return view(-MU, 0, width * (0.5 + dx), height * (0.5 + dy), cornerIndex * 1.7 + 0.4, Math.PI / 2, scale * span());
   }
+
+  // the window's shorter side, widened on a tall phone to 0.6 of the longer one, since a scene sized to
+  // the width of a phone leaves its top and bottom blank
+  const span = () => Math.max(Math.min(width, height), 0.6 * Math.max(width, height));
 
   // A. the planar Lyapunov families of L1 and L2 nested around a Moon near a corner
   function lyapunovNest(placement: number): Strand[] {
@@ -513,11 +516,11 @@ export function traceOrbits(canvas: HTMLCanvasElement, win: OrbitsWindow = windo
   }
 
   // B. the Moon's neighborhood seen whole: both Lyapunov families and the distant retrograde orbits,
-  // with the Moon set in from the middle of a side, or in a bottom corner on a narrow screen
+  // with the Moon set in from the middle of a side
   function neighborhood(placement: number): Strand[] {
     const h = 0.03, left = (cornerIndex & 1) === placement;
     const theta = (left ? 0 : Math.PI) + (random() - 0.5) * 0.8;
-    const px = left ? width * 0.12 : width * 0.88, py = narrow ? height * (0.75 + random() * 0.1) : height * (0.3 + random() * 0.4);
+    const px = left ? width * 0.12 : width * 0.88, py = height * (0.3 + random() * 0.4);
     const proj = view(1 - MU, 0, px, py, theta, Math.PI / 2 - random() * 0.4, pixels(0.73, 1.0, true));
     const members = lyapunovFamily(1, spaced(0.012, 0.12, 12, 1.15), h).concat(lyapunovFamily(2, spaced(0.012, 0.16, 12, 1.15), h), droFamily(spaced(0.05, 0.5, 12, 1.15), h));
     return members.map((m) => proj(closed(m)));
@@ -595,15 +598,15 @@ export function traceOrbits(canvas: HTMLCanvasElement, win: OrbitsWindow = windo
 
   // H. resonant rosettes: a family of interior resonant orbits about an Earth near the middle of the
   // window, whose lobes turn with the apoapsis, in one placement, and a family of exterior ones sweeping
-  // around them in the other, or both in the one placement of a narrow screen. the resonances are those
+  // around them in the other. the resonances are those
   // the corrector closes, as p, q, side, and the apoapsis range, and the visit's corner picks one of each
   const INNER = [[3, 1, 1, 0.52, 0.78], [4, 1, -1, 0.44, 0.7], [5, 1, 1, 0.4, 0.65], [5, 2, 1, 0.6, 0.8], [7, 2, 1, 0.5, 0.75]];
   const OUTER = [[1, 3, -1, 2.3, 3.0], [1, 4, 1, 2.6, 3.6], [2, 5, 1, 1.9, 2.8], [3, 5, 1, 1.5, 2.2]];
   function rosettes(placement: number): Strand[] {
     const h = 0.03, proj = middle(0.72);
     const inner = INNER[cornerIndex % INNER.length], outer = OUTER[cornerIndex % OUTER.length];
-    const picks = narrow ? [inner, outer] : [placement === 0 ? inner : outer];
-    return picks.flatMap(([p, q, side, lo, hi]) => resonantFamily(p, q, side, spaced(lo, hi, side === inner[2] && p === inner[0] ? 7 : 5, 1), h).map((m) => proj(closed(m))));
+    const [p, q, side, lo, hi] = placement === 0 ? inner : outer;
+    return resonantFamily(p, q, side, spaced(lo, hi, placement === 0 ? 7 : 5, 1), h).map((m) => proj(closed(m)));
   }
 
   // I. horseshoes: co-orbital motion along the Moon's orbit about an Earth near the middle of the window,
@@ -779,7 +782,7 @@ export function traceOrbits(canvas: HTMLCanvasElement, win: OrbitsWindow = windo
   function copenhagen(placement: number): Strand[] {
     return system(0.5, 0.3, () => {
       const h = 0.02, dx = (cornerIndex & 1 ? 1 : -1) * 0.1, dy = (cornerIndex & 2 ? 1 : -1) * 0.1;
-      const proj = view(0, 0, width * (0.5 + dx), height * (0.5 + dy), cornerIndex * 1.7 + 0.4, Math.PI / 2, (0.3 + random() * 0.1) * Math.min(width, height));
+      const proj = view(0, 0, width * (0.5 + dx), height * (0.5 + dy), cornerIndex * 1.7 + 0.4, Math.PI / 2, (0.3 + random() * 0.1) * span());
       const members = placement === 0
         ? droFamily(spaced(0.06, 0.42, 14, 1.2), h)
         : lyapunovFamily(1, spaced(0.02, 0.42, 12, 1.2), h).concat(lyapunovFamily(2, spaced(0.02, 0.5, 10, 1.2), h));
@@ -797,11 +800,10 @@ export function traceOrbits(canvas: HTMLCanvasElement, win: OrbitsWindow = windo
   // constant thrust along their velocity until they reach the energy of L1, where the engines stop and
   // they drift through the neck. the Earth sits near a corner, the whorl is drawn only from where its
   // loops come apart and its times start there, so that the page does not sit blank while the spacecraft
-  // is still within, and the second placement is left empty. a whorl about the Moon under thrust against
-  // the velocity was tried and dropped, since its loops filled a ring too dense for the page
+  // is still within. the two placements sit in opposite corners. a whorl about the Moon under thrust
+  // against the velocity was tried and dropped, since its loops filled a ring too dense for the page
   function whorl(placement: number): Strand[] {
-    if (placement === 1) return [];
-    const k = corner(0, 0.12 + random() * 0.1, 0.15 + random() * 0.15);
+    const k = corner(placement, 0.12 + random() * 0.1, 0.15 + random() * 0.15);
     const h = 0.02, out: Strand[] = [], phase = turn();
     const proj = view(-MU, 0, k.x, k.y, turn(), Math.PI / 2 - random() * 0.5, pixels(0.5, 0.75, true));
     const xL = lagrange(1), C1 = xL * xL + (2 * (1 - MU)) / (xL + MU) + (2 * MU) / (1 - MU - xL);
@@ -936,15 +938,13 @@ export function traceOrbits(canvas: HTMLCanvasElement, win: OrbitsWindow = windo
     ctx.strokeStyle = COLOR;
   }
 
-  // lays out one visit: a scene drawn at random, set in a corner drawn at random and, unless the screen
-  // is narrow, in the opposite one, with the center manifold in place of a scene that lost a family.
+  // lays out one visit: a scene drawn at random, set in a corner drawn at random and in the opposite one, with the center manifold in place of a scene that lost a family.
   // strands that cannot stroke a chord are dropped, since one without a last time would stop the pace of
   // the whole scene. the pace is set so that the longest flight of the scene lasts DURATION seconds
   function layout() {
     const pick = Math.floor(random() * scenes.length);
-    cornerIndex = Math.floor(random() * 4) | (narrow ? 2 : 0);
-    const place = (scene: (placement: number) => Strand[]) =>
-      (narrow ? scene(0) : scene(0).concat(scene(1))).filter((s) => s.times.length > 1);
+    cornerIndex = Math.floor(random() * 4);
+    const place = (scene: (placement: number) => Strand[]) => scene(0).concat(scene(1)).filter((s) => s.times.length > 1);
     strands = place(scenes[pick]);
     const segments = strands.reduce((n, s) => n + s.pts.length / 2 - 1, 0);
     if (segments < FEW) strands = place(centerManifold);

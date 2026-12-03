@@ -167,3 +167,37 @@ test('every scene is traced in about twenty-four seconds within the segment budg
     Math.random = random;
   }
 });
+
+// every scene is drawn in both the top and the bottom third of a phone's screen, since a single copy
+// in a bottom corner left the top of the page blank
+test('every scene reaches the top and the bottom of a phone', () => {
+  const random = Math.random, short = [];
+  try {
+    for (let scene = 0; scene < SCENES; scene++) {
+      for (const seed of [1, 2, 3]) {
+        const draw = seeded(seed * 7919);
+        let first = true;
+        Math.random = () => {
+          if (first) {
+            first = false;
+            return (scene + 0.5) / SCENES;
+          }
+          return draw();
+        };
+        const { ctx, canvas, win } = fakes(390, 844);
+        let top = false, bottom = false;
+        ctx.lineTo = function (x, y) {
+          this.segments += 1;
+          if (x >= 0 && x <= 390 && y >= 0 && y < 844 / 3) top = true;
+          if (x >= 0 && x <= 390 && y > (2 * 844) / 3 && y <= 844) bottom = true;
+        };
+        traceOrbits(canvas, win);
+        win.run();
+        if (!(top && bottom)) short.push(`${scene}/${seed}`);
+      }
+    }
+  } finally {
+    Math.random = random;
+  }
+  assert.deepEqual(short, [], 'scenes and seeds that leave the top or the bottom of a phone blank');
+});
