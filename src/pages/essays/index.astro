@@ -1,6 +1,5 @@
 ---
 import Base from '../../layouts/Base.astro';
-import SectionNav from '../../components/SectionNav.astro';
 import { getPosts } from '../../lib/posts';
 import { isoDate } from '../../lib/date';
 
@@ -19,7 +18,7 @@ const minutes = (body: string | undefined) =>
 ---
 
 <Base title="Essays" description="Essays by Claudio Vestini.">
-  <SectionNav current="/essays/" />
+  <h1 class="page-title">Essays</h1>
   <ul class="posts">
     {
       [...years.entries()].map(([year, list]) => (

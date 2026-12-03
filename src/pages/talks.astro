@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import SectionNav from '../components/SectionNav.astro';
 import talks from '../data/talks.json';
 
 interface Talk {
@@ -24,7 +23,7 @@ const dayMonth = (iso: string) =>
 ---
 
 <Base title="Talks" description="Talks by Claudio Vestini, with their slides.">
-  <SectionNav current="/talks/" />
+  <h1 class="page-title">Talks</h1>
   <ul class="posts">
     {
       [...years.entries()].map(([year, items]) => (

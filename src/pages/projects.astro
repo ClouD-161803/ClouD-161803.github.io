@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import SectionNav from '../components/SectionNav.astro';
 import projects from '../data/projects.json';
 import cache from '../data/github-cache.json';
 
@@ -61,7 +60,7 @@ for (const row of rows) {
 ---
 
 <Base title="Projects" description="Software projects by Claudio Vestini on GitHub.">
-  <SectionNav current="/projects/" />
+  <h1 class="page-title">Projects</h1>
   <ul class="posts">
     {
       [...years.entries()].map(([year, items]) => (

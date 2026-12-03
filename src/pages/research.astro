@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import SectionNav from '../components/SectionNav.astro';
 import publications from '../data/publications.json';
 
 // keep newest work first, then group the papers by their publication year
@@ -10,7 +9,7 @@ for (const pub of sorted) years.set(pub.year, [...(years.get(pub.year) ?? []), p
 ---
 
 <Base title="Research" description="Research by Claudio Vestini.">
-  <SectionNav current="/research/" />
+  <h1 class="page-title">Research</h1>
   <section class="publications">
     <ul class="posts">
       {

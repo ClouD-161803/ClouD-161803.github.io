@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import SectionNav from '../components/SectionNav.astro';
 import PlaylistCard from '../components/PlaylistCard.astro';
 import data from '../data/playlists.json';
 import cards from '../data/playlist-cards.json';
@@ -11,7 +10,7 @@ const playlists = data.playlists.filter((playlist) => !('hidden' in playlist && 
 ---
 
 <Base title="Music" description="Public Spotify playlists by Claudio Vestini." width="wide">
-  <SectionNav current="/music/" />
+  <h1 class="page-title">Music</h1>
   <p class="quiet">A collection of my favorite playlists from my <a href={profile}>Spotify profile</a>.</p>
   {
     playlists.length === 0 ? (

@@ -2,7 +2,6 @@
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Base from '../layouts/Base.astro';
-import SectionNav from '../components/SectionNav.astro';
 import data from '../data/art.json';
 
 type Post = (typeof data.posts)[number];
@@ -20,7 +19,7 @@ const heading = (post: Post) =>
 ---
 
 <Base title="Art" description="Photographs of artworks by Claudio Vestini." width="wide">
-  <SectionNav current="/art/" />
+  <h1 class="page-title">Art</h1>
   <p class="quiet">A selection of artworks I liked enough to photograph.</p>
   {posts.length === 0 && <p class="quiet">Nothing here yet.</p>}
   <ul class="covers">
