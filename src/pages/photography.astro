@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Base from '../layouts/Base.astro';
+import SectionNav from '../components/SectionNav.astro';
 import data from '../data/photography.json';
 
 const assets = import.meta.glob<{ default: ImageMetadata }>('/src/assets/photography/**/*.jpg', {
@@ -13,7 +14,7 @@ const sizes =
 ---
 
 <Base title="Photography" description="Photography projects by Claudio Vestini." width="wide">
-  <h1 class="page-title">Photography</h1>
+  <SectionNav current="/photography/" />
   <p class="quiet">Shot on a Sony a7iii full-frame mirrorless.</p>
   <ul class="covers">
     {

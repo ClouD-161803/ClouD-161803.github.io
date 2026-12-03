@@ -2,6 +2,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import Base from '../layouts/Base.astro';
+import SectionNav from '../components/SectionNav.astro';
 import TychoPicks from '../components/TychoPicks.astro';
 import demos from '../data/tycho.json';
 
@@ -13,7 +14,7 @@ const first = shown[0];
 ---
 
 <Base title="TyCHO" description="Interactive pages of trajectories by Claudio Vestini, built with TyCHO." width="wide">
-  <h1 class="page-title">TyCHO</h1>
+  <SectionNav current="/tycho/" />
   <p class="quiet">
     A selection of the best pages I built with <a href="https://github.com/beeson-group/tycho">TyCHO</a>, a tool for interactive
     visualizations I developed for the beeson group.

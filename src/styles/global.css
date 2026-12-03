@@ -208,6 +208,11 @@ h4 {
     animation-delay: calc(var(--enter-initial) + var(--enter-stage) * var(--enter-step));
   }
 
+  /* the rows of SectionNav on a switch between two pages of the same group */
+  .slide-enter-content > .section-stay {
+    animation: none;
+  }
+
   /* the items of a list start after the block that holds them has begun to show */
   .main .slide-enter {
     --enter-initial: 120ms;
@@ -436,6 +441,76 @@ h4 {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/* the row of page names shared by a group of pages */
+.section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  font-size: var(--fs-4);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+@media (min-width: 40em) {
+  .section-nav {
+    font-size: var(--fs-5);
+  }
+}
+
+.section-nav h1 {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.section-nav a {
+  color: var(--color-text);
+  opacity: 0.25;
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+
+.section-nav a:hover {
+  opacity: 0.55;
+}
+
+.section-nav a[aria-current='page'] {
+  opacity: 1;
+}
+
+/* the quiet line under the row that points at the other group */
+.section-other {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  margin-top: 0.5rem;
+  font-size: var(--fs-1);
+}
+
+.section-other a {
+  color: var(--color-muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.section-other a:hover {
+  color: var(--color-text);
+}
+
+.section-arrow {
+  color: var(--color-muted);
+}
+
+@media (max-width: 39.99em) {
+  .section-nav {
+    flex-wrap: nowrap;
+    gap: 0.25rem 0.5rem;
+    font-size: 1.125rem;
+  }
 }
 
 /* page furniture */
