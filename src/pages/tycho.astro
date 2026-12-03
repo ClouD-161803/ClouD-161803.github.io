@@ -102,20 +102,8 @@ const first = shown[0];
     height: 100%;
   }
 
-  /* the poster is a still of the full page, with every control, hence it is hidden wherever the preview
-     loads without a tap, i.e. off a touch screen, and once a preview is loading */
   .stage-poster {
     object-fit: cover;
-  }
-
-  @media not ((hover: none) and (pointer: coarse)) {
-    .stage-poster {
-      visibility: hidden;
-    }
-  }
-
-  .stage-screen:has(iframe) .stage-poster {
-    visibility: hidden;
   }
 
   .stage-screen :global(iframe) {

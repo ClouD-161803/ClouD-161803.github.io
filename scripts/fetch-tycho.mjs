@@ -1,8 +1,9 @@
 // downloads the pages listed in src/data/tycho.json from the latest release of beeson-group/tycho into
 // public/tycho/<slug>/, which is gitignored. each page is saved as index.html, its poster as poster.png,
-// and its preview as preview.html. the preview is <slug>-preview.html when one is attached to the release,
-// and is made from <slug>-slide.html or from the page otherwise (see tycho-preview.mjs). the folder of a
-// demo missing from the release is deleted. after a failed request the files of an earlier run are kept
+// and its preview as preview.html. the poster is the still of the preview, <slug>-preview.png, when one
+// is attached to the release, and the still of the page, <slug>.png, otherwise. the preview is
+// <slug>-preview.html when one is attached, and is made from <slug>-slide.html or from the page
+// otherwise (see tycho-preview.mjs). the folder of a demo missing from the release is deleted. after a failed request the files of an earlier run are kept
 // and the script exits with 0, hence a build without network still passes
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -48,7 +49,7 @@ for (const { slug } of demos) {
   }
   try {
     const page = await download(assets.get(`${slug}.html`));
-    const poster = await download(assets.get(`${slug}.png`));
+    const poster = await download(assets.get(assets.has(`${slug}-preview.png`) ? `${slug}-preview.png` : `${slug}.png`));
     const text = async (name) => (assets.has(name) ? (await download(assets.get(name))).toString('utf8') : undefined);
     const preview = pickPreview({ preview: await text(`${slug}-preview.html`), slide: await text(`${slug}-slide.html`), page: page.toString('utf8') });
     await mkdir(dir, { recursive: true });
