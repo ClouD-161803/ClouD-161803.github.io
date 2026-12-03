@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parseEmbed } from './playlist-card.mjs';
+import { parseEmbed, parsePage } from './playlist-card.mjs';
 
 const page = (entity) =>
   `<html><script id="__NEXT_DATA__" type="application/json">${JSON.stringify({ props: { pageProps: { state: { data: { entity } } } } })}</script></html>`;
@@ -28,4 +28,23 @@ test('parseEmbed reads the cover, the owner and the first four tracks of the emb
 
 test('parseEmbed throws on a page without the data', () => {
   assert.throws(() => parseEmbed('<html></html>'));
+});
+
+const head = (title, description, count) =>
+  `<html><head><meta property="og:title" content="${title}"/><meta property="og:description" content="${description}"/><meta name="music:song_count" content="${count}"/></head></html>`;
+
+test('parsePage reads the name, the description and the number of tracks of the playlist page', () => {
+  assert.deepEqual(parsePage(head('&gt;30°C', '🥵 - soul, rnb ', '217')), { name: '>30°C', description: '🥵 - soul, rnb', tracks: 217 });
+});
+
+test('parsePage unescapes a description that Spotify escaped twice', () => {
+  assert.equal(parsePage(head('I&#x27;m not here,', 'this isn&amp;#x27;t happening', '683')).description, "this isn't happening");
+});
+
+test('parsePage reads the default description of Spotify as an empty one', () => {
+  assert.equal(parsePage(head('jazzy', 'Playlist · bianca muratori · 141 items · 2 saves', '141')).description, '');
+});
+
+test('parsePage throws on a page without the data', () => {
+  assert.throws(() => parsePage('<html></html>'));
 });

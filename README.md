@@ -106,7 +106,7 @@ npm run import:art
 
 ### A playlist
 
-A playlist is an object in the `playlists` array of `src/data/playlists.json`, with `id`, `name`, `url`, `description`, and `tracks`, where the `id` is the last path segment of the Spotify URL. The page lists the playlists in the order of the file, and `"hidden": true` keeps a playlist in the file but off the page. A Spotify player takes about a second to load, hence the page draws a still of it in its place until it is ready. Before every build `scripts/fetch-playlists.mjs` reads the cover, the owner, and the first tracks of each playlist from its player page into `src/data/playlist-cards.json`, which is committed.
+A playlist is an object in the `playlists` array of `src/data/playlists.json`, with `id`, `name`, `url`, `description`, and `tracks`, where the `id` is the last path segment of the Spotify URL. The page lists the playlists in the order of the file, and `"hidden": true` keeps a playlist in the file but off the page. A Spotify player takes about a second to load, hence the page draws a still of it in its place until it is ready. Before every build `scripts/fetch-playlists.mjs` reads the cover, the owner, and the first tracks of each playlist from its player page into `src/data/playlist-cards.json`, which is committed. The same script refreshes the name, the description, and the number of tracks of each playlist in `src/data/playlists.json` from its Spotify page, hence a playlist renamed on Spotify is renamed on the site by the next daily build.
 
 ### A TyCHO demo
 

@@ -4,8 +4,9 @@ on:
   push:
     branches: [master]
   workflow_dispatch:
-  # with a daily build, a talk published or a TyCHO release made since the last push is on the site
-  # within a day (see scripts/fetch-talks.mjs and scripts/fetch-tycho.mjs)
+  # with a daily build, a talk published, a TyCHO release made, or a playlist renamed since the last
+  # push is on the site within a day (see scripts/fetch-talks.mjs, scripts/fetch-tycho.mjs, and
+  # scripts/fetch-playlists.mjs)
   schedule:
     - cron: '17 6 * * *'
 
