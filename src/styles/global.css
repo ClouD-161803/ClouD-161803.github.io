@@ -24,11 +24,9 @@
   --fs-prose: 1.25rem;
   --lh-prose: 1.6;
 
-  /* 44rem matches Jannik; 64rem matches art. prose keeps its own measure below. */
-  --measure-read: 56rem;
+  /* the column of text pages and of the header above them, and the column of art and photography */
+  --measure-read: 44rem;
   --measure-wide: 64rem;
-  --measure-prose: 40rem;
-  --nav-row-separator: 1px solid var(--color-line);
   --pad-x: 1.5rem;
   --pad-top: 2.5rem;
   --space-section: 3.5rem;
@@ -327,19 +325,25 @@ h4 {
   mask-image: radial-gradient(circle, transparent, black);
 }
 
-/* header: the mark at the top left, the page links and the icon links at the top right */
+/* header: the mark at the top left of the column, the social and page icons at its top right */
 .site-header {
-  position: relative;
   display: flex;
-  justify-content: flex-end;
-  padding: 1.5rem 1.5rem 0.5rem 6.5rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  max-width: calc(var(--measure-read) + 2 * var(--pad-x));
+  margin-inline: auto;
+  padding: 1.5rem var(--pad-x) 0.5rem;
   font-size: var(--fs-1);
 }
 
+.site.wide .site-header {
+  max-width: calc(var(--measure-wide) + 2 * var(--pad-x));
+}
+
 .site-mark {
-  position: absolute;
-  top: 0.9rem;
-  left: 1.25rem;
+  flex: none;
   display: block;
   width: 4rem;
   height: 4rem;
@@ -355,13 +359,6 @@ h4 {
 
 .site-mark:hover {
   opacity: 0.7;
-}
-
-@media (min-width: 80em) {
-  /* on a wide screen the mark stays in the corner while the page scrolls, as a way home */
-  .site-mark {
-    position: fixed;
-  }
 }
 
 .site-nav {
@@ -556,7 +553,7 @@ figcaption {
 /* about page */
 .intro {
   display: grid;
-  max-width: var(--measure-prose);
+  max-width: var(--measure-read);
   gap: 1.5rem;
   align-items: center;
   margin-bottom: 2rem;
@@ -737,7 +734,7 @@ figcaption {
 
 /* prose, the reading styles for a Markdown body */
 .prose {
-  max-width: var(--measure-prose);
+  max-width: var(--measure-read);
   font-family: var(--font-serif);
   font-weight: 430;
   font-size: var(--fs-prose);
