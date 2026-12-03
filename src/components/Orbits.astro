@@ -1,10 +1,11 @@
 ---
 // a canvas behind the page on which orbits of the circular restricted three-body problem are traced, by
-// traceOrbits in src/lib/orbits.ts. it persists across client-side navigation, hence the drawing is
-// made once per visit, and it is left blank when the visitor prefers reduced motion
+// traceOrbits in src/lib/orbits.ts. it persists across client-side navigation under a key of its own,
+// since the key Astro generates from the page differs between pages, hence the drawing is made once per
+// visit, and it is left blank when the visitor prefers reduced motion
 ---
 
-<canvas class="plum" aria-hidden="true" transition:persist></canvas>
+<canvas class="plum" aria-hidden="true" transition:persist="backdrop"></canvas>
 
 <script>
   import { traceOrbits } from '../lib/orbits';
@@ -12,5 +13,12 @@
   const canvas = document.querySelector<HTMLCanvasElement>('canvas.plum');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+  // a visitor who turns the reduced-motion setting off after the page loaded still gets the backdrop
   if (canvas && !reduced.matches) traceOrbits(canvas);
+  else
+    reduced.addEventListener('change', function off(event) {
+      if (event.matches || !canvas) return;
+      reduced.removeEventListener('change', off);
+      traceOrbits(canvas);
+    });
 </script>
