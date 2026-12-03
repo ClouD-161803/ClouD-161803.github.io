@@ -600,9 +600,7 @@ figcaption {
 }
 
 .publications li + li {
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--color-line);
+  margin-top: 1.5rem;
 }
 
 .pub-title {
@@ -676,15 +674,6 @@ figcaption {
 
 .posts-year + .posts-year {
   margin-top: 1rem;
-}
-
-.posts-list > li + li {
-  border-top: 1px solid var(--color-line);
-}
-
-.projects li + li {
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--color-line);
 }
 
 .year-mark {
