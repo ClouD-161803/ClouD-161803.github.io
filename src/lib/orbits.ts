@@ -420,6 +420,7 @@ export function traceOrbits(canvas: HTMLCanvasElement, win: OrbitsWindow = windo
   let drawn: number[] = [];
   let rate = 1;
   let started = 0;
+  let entry = 0;
   let running = 0;
 
 
@@ -879,9 +880,12 @@ export function traceOrbits(canvas: HTMLCanvasElement, win: OrbitsWindow = windo
     ctx.strokeStyle = COLOR;
   }
 
-  // lays out one visit: a scene drawn at random, set in a corner drawn at random and in the opposite one, with the center manifold in place of a scene that lost a family.
-  // strands that cannot stroke a chord are dropped, since one without a last time would stop the pace of
-  // the whole scene. the pace is set so that the longest flight of the scene lasts DURATION seconds
+  // lays out one visit: a scene drawn at random, set in a corner drawn at random and in the opposite
+  // one, with the center manifold in place of a scene that lost a family. strands that cannot stroke a
+  // chord are dropped, since one without a last time would stop the pace of the whole scene. the trace
+  // starts at entry, the time at which the first spacecraft is inside the window, since spacecraft that
+  // fly in from beyond it would leave the page blank for seconds, and the pace is set so that the
+  // longest flight of the scene lasts DURATION seconds from there
   function layout() {
     const pick = Math.floor(random() * scenes.length);
     cornerIndex = Math.floor(random() * 4);
@@ -891,7 +895,16 @@ export function traceOrbits(canvas: HTMLCanvasElement, win: OrbitsWindow = windo
     if (segments < FEW) strands = place(centerManifold);
     drawn = strands.map(() => 0);
     const longest = strands.reduce((t, s) => Math.max(t, s.times[s.times.length - 1]), 0);
-    rate = longest / DURATION;
+    const inside = ({ pts, times }: Strand) => {
+      for (let i = 0; i < times.length; i++) {
+        const x = pts[2 * i], y = pts[2 * i + 1];
+        if (x >= 0 && x <= width && y >= 0 && y <= height) return times[i];
+      }
+      return longest;
+    };
+    entry = strands.reduce((t, s) => Math.min(t, inside(s)), longest);
+    if (entry >= longest) entry = 0;
+    rate = (longest - entry) / DURATION;
     started = 0;
   }
 
@@ -899,7 +912,7 @@ export function traceOrbits(canvas: HTMLCanvasElement, win: OrbitsWindow = windo
   // loop ends once the last strand is complete
   function tick(now: number) {
     if (!started) started = now;
-    const t = ((now - started) / 1000) * rate;
+    const t = entry + ((now - started) / 1000) * rate;
     let pending = false;
     for (let i = 0; i < strands.length; i++) {
       const { pts, times } = strands[i], count = times.length;

@@ -106,13 +106,14 @@ test('traceOrbits starts over when the canvas changes size', () => {
   assert.equal(ctx.starts, 2);
 });
 
-// a scene that goes silent before its first chord leaves the page without a backdrop, as the whorl
-// did while its spacecraft spiralled inside the radius from which it is drawn
-test('every scene draws its first segment within half a second', () => {
-  const random = Math.random;
+// a scene that goes silent before its first chord on the canvas leaves the page without a backdrop,
+// as the whorl did while its spacecraft spiralled inside the radius from which it is drawn, and the
+// flyby fan while its spacecraft flew in from beyond the window
+test('every scene draws its first segment on the canvas within half a second', () => {
+  const random = Math.random, late = [];
   try {
     for (let scene = 0; scene < SCENES; scene++) {
-      for (const seed of [1, 2, 3]) {
+      for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
         const draw = seeded(seed * 7919);
         let first = true;
         Math.random = () => {
@@ -125,18 +126,19 @@ test('every scene draws its first segment within half a second', () => {
         const { ctx, canvas, win } = fakes(1440, 900);
         const lineTo = ctx.lineTo.bind(ctx);
         let at = -1;
-        ctx.lineTo = (...args) => {
-          if (at < 0) at = win.frame;
-          lineTo(...args);
+        ctx.lineTo = (x, y) => {
+          if (at < 0 && x >= 0 && x <= 1440 && y >= 0 && y <= 900) at = win.frame;
+          lineTo(x, y);
         };
         traceOrbits(canvas, win);
         win.run();
-        assert.ok(at >= 0 && at <= 30, `scene ${scene} seed ${seed} drew nothing for ${at} frames`);
+        if (at < 0 || at > 30) late.push(`${scene}/${seed}: ${at}`);
       }
     }
   } finally {
     Math.random = random;
   }
+  assert.deepEqual(late, [], 'scenes and seeds with the frame of their first chord on the canvas');
 });
 
 // the first random draw picks the scene, which pins each one in turn, and the rest of the visit comes
