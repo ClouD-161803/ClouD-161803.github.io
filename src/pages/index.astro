@@ -1,13 +1,20 @@
 ---
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Prose from '../components/Prose.astro';
+import TychoPicks from '../components/TychoPicks.astro';
 import profile from '../assets/profile.jpg';
 import logo from '../assets/beeson-group.png';
 import { Content as About } from '../content/about.md';
 import publications from '../data/publications.json';
+import demos from '../data/tycho.json';
 
-const recent = [...publications].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
+const recent = [...publications].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 2);
+const featuredDemos = ['broucke', 's-to-z', 'periodic-orbit-catalog']
+  .map((slug) => demos.find((demo) => demo.slug === slug))
+  .filter((demo): demo is (typeof demos)[number] => Boolean(demo && existsSync(path.join(process.cwd(), 'public/tycho', demo.slug, 'thumb.webp'))));
 ---
 
 <Base>
@@ -34,8 +41,13 @@ const recent = [...publications].sort((a, b) => b.date.localeCompare(a.date)).sl
 
   <Prose><About /></Prose>
 
-  <section id="publications" class="publications">
-    <h2>Recent <a href="/publications/">Publications</a></h2>
+  <section id="tycho" class="tycho-section">
+    <h2><a href="/tycho/">TyCHO</a></h2>
+    <TychoPicks demos={featuredDemos} hrefBase="/tycho/" descriptions={false} featured />
+  </section>
+
+  <section id="research" class="publications">
+    <h2><a href="/research/">Research</a></h2>
     <p class="affiliation"><a href="/files/CV.pdf">curriculum vitae</a></p>
     <ul class="pub-list">
       {
@@ -50,3 +62,13 @@ const recent = [...publications].sort((a, b) => b.date.localeCompare(a.date)).sl
     </ul>
   </section>
 </Base>
+
+<style>
+  .tycho-section {
+    margin-top: var(--space-section);
+  }
+
+  .tycho-section h2 {
+    font-size: var(--fs-3);
+  }
+</style>
