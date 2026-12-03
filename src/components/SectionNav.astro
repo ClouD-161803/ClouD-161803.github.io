@@ -30,7 +30,7 @@ const other = Object.entries(groups).find(([, pages]) => pages !== group)!;
 const otherIsRight = Object.keys(groups).indexOf(other[0]) > Object.keys(groups).indexOf(name!);
 ---
 
-<nav class="section-nav" aria-label={name}>
+<nav class="section-nav" aria-label={name} transition:name="section-nav" transition:animate="none">
   {
     group.map((page) =>
       page.href === current ? (
@@ -45,8 +45,19 @@ const otherIsRight = Object.keys(groups).indexOf(other[0]) > Object.keys(groups)
     )
   }
 </nav>
-<nav class="section-other" aria-label={other[0]}>
+<nav class="section-other" aria-label={other[0]} transition:name="section-other" transition:animate="none">
   {!otherIsRight && <span class="section-arrow" aria-hidden="true">←</span>}
   {other[1].map((page) => <a href={page.href}>{page.label.toLowerCase()}</a>)}
   {otherIsRight && <span class="section-arrow" aria-hidden="true">→</span>}
 </nav>
+
+<script>
+  // the two rows stay in place on a switch between two pages of the same group, hence their rise-in
+  // animation is left out of the new page. a switch to the other group, or from any other page, still
+  // plays it
+  document.addEventListener('astro:before-swap', ({ newDocument }) => {
+    const group = (doc: Document) => doc.querySelector('.section-nav')?.getAttribute('aria-label');
+    if (group(document) === undefined || group(document) !== group(newDocument)) return;
+    for (const row of newDocument.querySelectorAll('.section-nav, .section-other')) row.classList.add('section-stay');
+  });
+</script>
