@@ -8,11 +8,12 @@ import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Orbits from '../components/Orbits.astro';
+import { updatedDate } from '../lib/updated-date';
 
 interface Props {
   title?: string;
   description?: string;
-  // read is the 42rem column of a post or the about page, wide the 64rem column of a list or gallery
+  // read is the text column; wide is the 64rem column of art and photography pages
   width?: 'read' | 'wide';
 }
 
@@ -24,6 +25,7 @@ const {
 } = Astro.props;
 const fullTitle = title ? `${title} | ${siteName}` : siteName;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const updated = updatedDate(Astro.url.pathname);
 ---
 
 <!doctype html>
@@ -51,11 +53,17 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <body>
     <Orbits />
     <a href="#main" class="skip">skip to content</a>
-    <div class="site">
+    <div class:list={['site', width]}>
       <Header />
       <main id="main" tabindex="-1" class:list={['main', 'slide-enter-content', width]}>
         <slot />
       </main>
+      <footer class="site-footer">
+        <span>© {new Date().getUTCFullYear()} Claudio Vestini</span>
+        <time datetime={updated.toISOString()}>
+          Updated {updated.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}
+        </time>
+      </footer>
     </div>
   </body>
 </html>
