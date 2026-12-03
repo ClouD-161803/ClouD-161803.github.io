@@ -53,11 +53,22 @@ const otherIsRight = Object.keys(groups).indexOf(other[0]) > Object.keys(groups)
 
 <script>
   // the two rows stay in place on a switch between two pages of the same group, hence their rise-in
-  // animation is left out of the new page. a switch to the other group, or from any other page, still
-  // plays it
-  document.addEventListener('astro:before-swap', ({ newDocument }) => {
+  // animation is left out of the new page, and the new page is scrolled so that the first row is where
+  // it was in the window, or at the top of the window when it had been scrolled past. the router scrolls
+  // a new page to the top before astro:after-swap, and paints it after. a switch to the other group, from
+  // any other page, or back and forward in the history is left as the router does it
+  let rowTop: number | undefined;
+  document.addEventListener('astro:before-swap', ({ newDocument, navigationType }) => {
+    rowTop = undefined;
     const group = (doc: Document) => doc.querySelector('.section-nav')?.getAttribute('aria-label');
     if (group(document) === undefined || group(document) !== group(newDocument)) return;
     for (const row of newDocument.querySelectorAll('.section-nav, .section-other')) row.classList.add('section-stay');
+    if (navigationType !== 'traverse') rowTop = Math.max(0, document.querySelector('.section-nav')!.getBoundingClientRect().top);
+  });
+  document.addEventListener('astro:after-swap', () => {
+    const row = document.querySelector('.section-nav');
+    if (rowTop === undefined || !row) return;
+    scrollTo({ top: Math.max(0, row.getBoundingClientRect().top + scrollY - rowTop), behavior: 'instant' });
+    rowTop = undefined;
   });
 </script>
