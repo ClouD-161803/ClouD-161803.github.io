@@ -325,7 +325,9 @@ h4 {
   mask-image: radial-gradient(circle, transparent, black);
 }
 
-/* header: the mark at the top left of the column, the social and page icons at its top right */
+/* header: on a phone or a tablet the mark at the top left of the column and the stacked icons at its top
+   right; on a wider screen the mark in the corner of the page and the twelve icons in one row along the top
+   of the column. the header keeps the text column on the wide pages too, so it does not move between them */
 .site-header {
   display: flex;
   align-items: flex-start;
@@ -336,10 +338,6 @@ h4 {
   margin-inline: auto;
   padding: 1.5rem var(--pad-x) 0.5rem;
   font-size: var(--fs-1);
-}
-
-.site.wide .site-header {
-  max-width: calc(var(--measure-wide) + 2 * var(--pad-x));
 }
 
 .site-mark {
@@ -408,6 +406,55 @@ h4 {
   display: block;
   width: 1.3rem;
   height: 1.3rem;
+}
+
+/* the page icons start the row, the writing group and the arts group split by a vertical hairline, and the
+   social icons end it */
+@media (min-width: 59em) {
+  .site-header {
+    display: block;
+  }
+
+  .site-mark {
+    position: absolute;
+    top: 0.9rem;
+    left: 1.25rem;
+  }
+
+  .site-nav {
+    flex-direction: row;
+    align-items: center;
+    gap: 0;
+  }
+
+  .site-nav .nav-icons {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .nav-icons + .nav-page-group {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .nav-page-group + .nav-page-group {
+    margin-left: 1.1rem;
+    padding-top: 0;
+    padding-left: 1.1rem;
+    border-left: 1px solid var(--color-line);
+  }
+
+  .nav-page-group a {
+    padding-top: calc(0.2rem + 2px);
+  }
+}
+
+@media (min-width: 80em) {
+  /* on a wide screen the mark stays in the corner while the page scrolls, as a way home */
+  .site-mark {
+    position: fixed;
+  }
 }
 
 .site-nav a {
