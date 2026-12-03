@@ -6,7 +6,7 @@ export interface NavItem {
 // later sections of the site append their item here
 export const nav: NavItem[] = [
   { label: 'about', href: '/' },
-  { label: 'publications', href: '/publications/' },
+  { label: 'research', href: '/research/' },
   { label: 'projects', href: '/projects/' },
   { label: 'essays', href: '/essays/' },
   { label: 'talks', href: '/talks/' },

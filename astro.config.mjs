@@ -16,6 +16,7 @@ export default defineConfig({
   // the old Jekyll site's URLs and the first name of the music page, kept alive for links already out in the world
   redirects: {
     '/about/': '/',
+    '/publications': '/research',
     '/playlists/': '/music/',
     '/publication/2026-04-23-dykstras-algorithm-stalling-resolution-algorithmic-enhancements-and-applications-in-optimal-transport': thesis,
     '/publication/2025-12-15-towards-bridging-data-driven-control-synthesis-with-hamiltonian-jacobi-bellman-theory': termPaper,

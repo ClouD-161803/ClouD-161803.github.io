@@ -7,7 +7,7 @@ import Signature from '../assets/signature.svg';
 // the icon links are in a row above the page links. the page links are in one row, with a hairline
 // between the writing group and the arts group, and on a phone each group is on a row of its own. the
 // about page is reached through the mark at the top left and does not have a link here
-const groups = [['/publications/', '/projects/', '/essays/', '/talks/'], ['/photography/', '/art/', '/music/', '/tycho/']].map(
+const groups = [['/research/', '/projects/', '/essays/', '/talks/'], ['/photography/', '/art/', '/music/', '/tycho/']].map(
   (hrefs) => hrefs.map((href) => nav.find((item) => item.href === href)!),
 );
 
