@@ -51,13 +51,13 @@
     "description": "An open-source toolkit for effortless, interactive astrodynamics HTML visualizations",
     "language": "TypeScript",
     "stargazers_count": 1,
-    "pushed_at": "2026-12-03T02:04:36Z",
+    "pushed_at": "2026-12-03T05:42:27Z",
     "homepage": "https://pytycho.readthedocs.io/en/latest/examples/broucke.html",
-    "size": 10670,
+    "size": 10709,
     "topics": [],
     "archived": false,
     "started_at": "2026-10-01",
-    "fetched_at": "2026-12-03T04:17:03.812Z"
+    "fetched_at": "2026-12-03T05:49:29.393Z"
   },
   "beeson-group/pydylan": {
     "full_name": "beeson-group/pydylan",
@@ -81,12 +81,12 @@
     "description": "Template and editor for Beeson group HTML presentations",
     "language": "JavaScript",
     "stargazers_count": 4,
-    "pushed_at": "2026-12-03T02:01:29Z",
+    "pushed_at": "2026-12-03T05:52:51Z",
     "homepage": "https://beeson-group.github.io/slides/",
-    "size": 82274,
+    "size": 79786,
     "topics": [],
     "archived": false,
     "started_at": "2026-11-06",
-    "fetched_at": "2026-12-03T04:17:04.407Z"
+    "fetched_at": "2026-12-03T05:53:15.477Z"
   }
 }
