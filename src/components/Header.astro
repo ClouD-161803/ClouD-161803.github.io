@@ -3,11 +3,31 @@ import { nav } from '../data/nav';
 // his monogram, traced from a pen drawing, which writes itself on stroke by stroke inside the svg.
 // tools/writeon-band.js in website-assets/signature/, beside the checkout, generates the file
 import Signature from '../assets/signature.svg';
+// the page icons are Phosphor Icons in the light weight (MIT), apart from the Saturn of TyCHO, drawn in
+// the same stroke with a smaller ball and a wider ring than the Phosphor planet
+import RocketLaunch from '../assets/icons/rocket-launch.svg';
+import Hammer from '../assets/icons/hammer.svg';
+import PenNib from '../assets/icons/pen-nib.svg';
+import Lectern from '../assets/icons/lectern.svg';
+import Camera from '../assets/icons/camera.svg';
+import Palette from '../assets/icons/palette.svg';
+import MusicNote from '../assets/icons/music-note.svg';
+import Saturn from '../assets/icons/saturn.svg';
 
-// the icon links sit above the two stacked page-link groups. the about page is reached through the mark
-// at the top left and does not have a link here
+// the social icons sit above the two rows of page icons, the writing group over the arts group. the about
+// page is reached through the mark at the top left and does not have an icon here
+const pageIcons: Record<string, typeof RocketLaunch> = {
+  '/research/': RocketLaunch,
+  '/projects/': Hammer,
+  '/essays/': PenNib,
+  '/talks/': Lectern,
+  '/photography/': Camera,
+  '/art/': Palette,
+  '/music/': MusicNote,
+  '/tycho/': Saturn,
+};
 const groups = [['/research/', '/projects/', '/essays/', '/talks/'], ['/photography/', '/art/', '/music/', '/tycho/']].map(
-  (hrefs) => hrefs.map((href) => nav.find((item) => item.href === href)!),
+  (hrefs) => hrefs.map((href) => ({ ...nav.find((item) => item.href === href)!, Icon: pageIcons[href] })),
 );
 
 const strip = (pathname: string) => pathname.replace(/\/$/, '') || '/';
@@ -47,7 +67,7 @@ const icons = [
     <Signature aria-hidden="true" focusable="false" />
   </a>
   <nav class="site-nav" aria-label="Site">
-    <ul class="nav-list">
+    <ul class="nav-list nav-icons">
       {
         icons.map(({ label, href, d }) => (
           <li class="nav-icon">
@@ -63,10 +83,10 @@ const icons = [
     {
       groups.map((group) => (
         <ul class="nav-list nav-page-group">
-          {group.map(({ label, href }) => (
+          {group.map(({ label, href, Icon }) => (
             <li>
-              <a href={href} aria-current={isActive(href) ? 'page' : undefined}>
-                {label}
+              <a href={href} title={label} aria-label={label} aria-current={isActive(href) ? 'page' : undefined}>
+                <Icon aria-hidden="true" focusable="false" />
               </a>
             </li>
           ))}
