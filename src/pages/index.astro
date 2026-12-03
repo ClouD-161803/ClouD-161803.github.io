@@ -12,7 +12,7 @@ import publications from '../data/publications.json';
 import demos from '../data/tycho.json';
 
 const recent = [...publications].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 2);
-const featuredDemos = ['broucke', 's-to-z', 'periodic-orbit-catalog']
+const featuredDemos = ['broucke', 'periodic-orbit-catalog']
   .map((slug) => demos.find((demo) => demo.slug === slug))
   .filter((demo): demo is (typeof demos)[number] => Boolean(demo && existsSync(path.join(process.cwd(), 'public/tycho', demo.slug, 'thumb.webp'))));
 ---
@@ -64,6 +64,12 @@ const featuredDemos = ['broucke', 's-to-z', 'periodic-orbit-catalog']
 </Base>
 
 <style>
+  /* the previews and the papers end flush with the text column of the about section */
+  .tycho-section,
+  .publications {
+    max-width: var(--measure-prose);
+  }
+
   .tycho-section {
     margin-top: var(--space-section);
   }
