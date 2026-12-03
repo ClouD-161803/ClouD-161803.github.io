@@ -8,8 +8,8 @@ const sorted = [...publications].sort((a, b) => b.date.localeCompare(a.date));
 ---
 
 <Base title="Publications" description="Publications by Claudio Vestini.">
+  <SectionNav current="/publications/" />
   <section class="publications">
-    <SectionNav current="/publications/" />
     <ul class="pub-list">
       {
         sorted.map((pub, i) => (
