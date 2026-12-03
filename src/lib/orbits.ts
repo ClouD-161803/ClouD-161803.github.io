@@ -23,6 +23,8 @@ let NEAR = 0.15;
 let THRUST = 0;
 // seconds in which the longest flight of a scene is traced, which sets the pace of every spacecraft in it
 const DURATION = 24;
+// the share of the length of a scene's chords inside the window laid out at once, in the first frame
+const START = 0.03;
 // a scene under this many segments has lost a family to a failed continuation and is replaced
 const FEW = 2000;
 
@@ -883,9 +885,10 @@ export function traceOrbits(canvas: HTMLCanvasElement, win: OrbitsWindow = windo
   // lays out one visit: a scene drawn at random, set in a corner drawn at random and in the opposite
   // one, with the center manifold in place of a scene that lost a family. strands that cannot stroke a
   // chord are dropped, since one without a last time would stop the pace of the whole scene. the trace
-  // starts at entry, the time at which the first spacecraft is inside the window, since spacecraft that
-  // fly in from beyond it would leave the page blank for seconds, and the pace is set so that the
-  // longest flight of the scene lasts DURATION seconds from there
+  // starts at entry, the time by which START of the length of the chords inside the window is laid,
+  // since spacecraft that fly in from beyond the window, or manifold strands still within their small
+  // orbit, would leave the page nearly blank for seconds. the pace is set so that the longest flight
+  // of the scene lasts DURATION seconds from there
   function layout() {
     const pick = Math.floor(random() * scenes.length);
     cornerIndex = Math.floor(random() * 4);
@@ -895,15 +898,18 @@ export function traceOrbits(canvas: HTMLCanvasElement, win: OrbitsWindow = windo
     if (segments < FEW) strands = place(centerManifold);
     drawn = strands.map(() => 0);
     const longest = strands.reduce((t, s) => Math.max(t, s.times[s.times.length - 1]), 0);
-    const inside = ({ pts, times }: Strand) => {
-      for (let i = 0; i < times.length; i++) {
+    const chords: [number, number][] = [];
+    for (const { pts, times } of strands) {
+      for (let i = 1; i < times.length; i++) {
         const x = pts[2 * i], y = pts[2 * i + 1];
-        if (x >= 0 && x <= width && y >= 0 && y <= height) return times[i];
+        if (x >= 0 && x <= width && y >= 0 && y <= height) chords.push([times[i], Math.hypot(x - pts[2 * i - 2], y - pts[2 * i - 1])]);
       }
-      return longest;
-    };
-    entry = strands.reduce((t, s) => Math.min(t, inside(s)), longest);
-    if (entry >= longest) entry = 0;
+    }
+    chords.sort((p, q) => p[0] - q[0]);
+    const ink = chords.reduce((n, c) => n + c[1], 0);
+    let laid = 0, k = 0;
+    while (k < chords.length && laid < START * ink) laid += chords[k++][1];
+    entry = k > 0 && chords[k - 1][0] < longest ? chords[k - 1][0] : 0;
     rate = (longest - entry) / DURATION;
     started = 0;
   }

@@ -203,3 +203,46 @@ test('every scene reaches the top and the bottom of a phone', () => {
   }
   assert.deepEqual(short, [], 'scenes and seeds that leave the top or the bottom of a phone blank');
 });
+
+// a scene that strokes only a small orbit for its first seconds, while its manifold strands are still
+// within the orbit, reads as a page without a backdrop. every scene lays at least 3 percent of the
+// length of its strokes on the canvas of a desktop and of a phone within two seconds
+test('every scene lays a share of its strokes on the canvas within two seconds', () => {
+  const random = Math.random, sparse = [];
+  try {
+    for (const [width, height] of [[1440, 900], [390, 844]]) {
+      for (let scene = 0; scene < SCENES; scene++) {
+        for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+          const draw = seeded(seed * 7919);
+          let first = true;
+          Math.random = () => {
+            if (first) {
+              first = false;
+              return (scene + 0.5) / SCENES;
+            }
+            return draw();
+          };
+          const { ctx, canvas, win } = fakes(width, height);
+          let early = 0, total = 0, px = 0, py = 0;
+          ctx.moveTo = (x, y) => {
+            px = x;
+            py = y;
+          };
+          ctx.lineTo = (x, y) => {
+            const length = x >= 0 && x <= width && y >= 0 && y <= height ? Math.hypot(x - px, y - py) : 0;
+            total += length;
+            if (win.frame <= 120) early += length;
+            px = x;
+            py = y;
+          };
+          traceOrbits(canvas, win);
+          win.run();
+          if (early < 0.03 * total) sparse.push(`${width} ${scene}/${seed}: ${((100 * early) / total).toFixed(1)}%`);
+        }
+      }
+    }
+  } finally {
+    Math.random = random;
+  }
+  assert.deepEqual(sparse, [], 'scenes and seeds with their share of strokes on the canvas within two seconds');
+});
