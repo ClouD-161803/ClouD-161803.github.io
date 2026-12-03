@@ -22,14 +22,7 @@ const first = shown[0];
     first ? (
       <figure class="stage" data-stage data-demos={JSON.stringify(shown)}>
         <div class="stage-screen">
-          <img
-            class="stage-poster"
-            src={`/tycho/${first.slug}/poster.webp`}
-            alt={`A still of ${first.title}`}
-            width="2044"
-            height="1148"
-            decoding="async"
-          />
+          <img class="stage-poster" alt="" width="1280" height="720" decoding="async" hidden />
           <button type="button" class="stage-cover" hidden>
             <span>tap to interact</span>
           </button>
@@ -106,15 +99,31 @@ const first = shown[0];
     object-fit: cover;
   }
 
+  .stage-poster[hidden] {
+    display: none;
+  }
+
+  /* a preview is drawn at the back while it loads, and in front once it has drawn. it is transparent at
+     the back only when no other preview is in front of it */
   .stage-screen :global(iframe) {
     display: block;
+    z-index: 1;
     border: 0;
     opacity: 0;
     transition: opacity 0.4s;
   }
 
+  .stage-screen :global(iframe.under),
   .stage-screen :global(iframe.live) {
     opacity: 1;
+  }
+
+  .stage-screen :global(iframe.live) {
+    z-index: 2;
+  }
+
+  .stage-cover {
+    z-index: 3;
   }
 
   .stage-cover {
@@ -273,8 +282,10 @@ const first = shown[0];
 
   // the stage is the only live viewer. its iframe is loaded within 200 px of the viewport, and on a
   // touch screen only after a tap on the poster. the poster is shown again once the stage is out of
-  // view, hence a visitor who scrolls the page with a finger never ends up inside the viewer. the viewer
-  // is kept out of the tab order, since a keyboard user would otherwise tab through dozens of its
+  // view, hence a visitor who scrolls the page with a finger never ends up inside the viewer. on a
+  // desktop the stage shows no poster, and a preview is only shown once it has drawn (see drawn): the
+  // first one fades in, and the next one is drawn under the one on view, which is removed only then. the
+  // viewer is kept out of the tab order, since a keyboard user would otherwise tab through dozens of its
   // controls before reaching the links below, and every control is on the full page. setup is bound on
   // the first parse and on every page load, since pages are swapped in place on navigation (ClientRouter)
   function setup() {
@@ -299,24 +310,42 @@ const first = shown[0];
     let current = demos[0];
     let near = false;
     let armed = !touch;
+    let shown: HTMLIFrameElement | undefined;
+    let pending: HTMLIFrameElement | undefined;
+    poster.hidden = !touch;
 
     const fromHash = () => demos.find((demo) => `#${demo.slug}` === location.hash) ?? demos[0];
 
     function load() {
-      if (!near || !armed || screen.querySelector('iframe')) return;
+      if (!near || !armed) return;
+      if ((pending ?? shown)?.dataset.slug === current.slug) return;
+      pending?.remove();
       const frame = document.createElement('iframe');
+      frame.dataset.slug = current.slug;
       frame.title = `${current.title}, live preview`;
       frame.tabIndex = -1;
-      frame.addEventListener('load', () => {
-        frame.classList.add('live');
-        guardWheel(frame);
-      });
+      if (shown) frame.classList.add('under');
+      frame.addEventListener(
+        'load',
+        async () => {
+          await drawn(frame);
+          if (pending !== frame) return;
+          pending = undefined;
+          shown?.remove();
+          shown = frame;
+          frame.classList.add('live');
+          guardWheel(frame);
+        },
+        { once: true },
+      );
       frame.src = `/tycho/${current.slug}/preview.html`;
-      screen.append(frame);
+      pending = frame;
+      screen.prepend(frame);
     }
 
     function rest() {
-      screen.querySelector('iframe')?.remove();
+      for (const frame of screen.querySelectorAll('iframe')) frame.remove();
+      shown = pending = undefined;
       armed = !touch;
       cover.hidden = armed;
     }
@@ -324,11 +353,13 @@ const first = shown[0];
     // the main thread is busy while a preview is parsed, and a smooth scroll stutters meanwhile. hence
     // after a pick below the stage, the viewer is loaded only once the scroll up to the stage has ended
     function show(demo: Demo, afterScroll = false) {
-      if (demo === current && screen.querySelector('iframe')) return;
+      if (demo === current && (pending ?? shown)) return;
       current = demo;
-      rest();
-      poster.src = `/tycho/${demo.slug}/poster.webp`;
-      poster.alt = `A still of ${demo.title}`;
+      if (touch) rest();
+      if (touch) {
+        poster.src = `/tycho/${demo.slug}/poster.webp`;
+        poster.alt = `A still of ${demo.title}`;
+      }
       title.textContent = demo.title;
       description.textContent = demo.description;
       open.href = `/tycho/${demo.slug}/`;
@@ -385,6 +416,22 @@ const first = shown[0];
     }
 
     show(fromHash());
+  }
+
+  // a preview has drawn once the viewer of its page has a canvas and three more frames have passed. the
+  // frames of a page out of view are not run, hence each wait is cut short after 100 ms, and the whole
+  // wait after 4 s
+  async function drawn(frame: HTMLIFrameElement) {
+    const inner = frame.contentWindow;
+    if (!inner) return;
+    const tick = () => new Promise((resolve) => (inner.requestAnimationFrame(resolve), setTimeout(resolve, 100)));
+    const deadline = performance.now() + 4000;
+    const hasCanvas = () => {
+      const viewer = inner.document.querySelector('tycho-viewer');
+      return !!viewer?.shadowRoot?.querySelector('canvas');
+    };
+    while (!hasCanvas() && performance.now() < deadline) await tick();
+    for (let i = 0; i < 3; i++) await tick();
   }
 
   // wheel events are kept from the viewer until a click in it, and again once the pointer is outside
