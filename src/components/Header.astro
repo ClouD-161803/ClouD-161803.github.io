@@ -4,9 +4,8 @@ import { nav } from '../data/nav';
 // tools/writeon-band.js in website-assets/signature/, beside the checkout, generates the file
 import Signature from '../assets/signature.svg';
 
-// the icon links are in a row above the page links. the page links are in one row, with a hairline
-// between the writing group and the arts group, and on a phone each group is on a row of its own. the
-// about page is reached through the mark at the top left and does not have a link here
+// the icon links sit above the two stacked page-link groups. the about page is reached through the mark
+// at the top left and does not have a link here
 const groups = [['/research/', '/projects/', '/essays/', '/talks/'], ['/photography/', '/art/', '/music/', '/tycho/']].map(
   (hrefs) => hrefs.map((href) => nav.find((item) => item.href === href)!),
 );
@@ -61,22 +60,19 @@ const icons = [
         ))
       }
     </ul>
-    <ul class="nav-list">
-      {
-        groups.map((group, i) => (
-          <>
-            {i > 0 && <li class="nav-rule" aria-hidden="true" />}
-            {group.map(({ label, href }) => (
-              <li>
-                <a href={href} aria-current={isActive(href) ? 'page' : undefined}>
-                  {label}
-                </a>
-              </li>
-            ))}
-          </>
-        ))
-      }
-    </ul>
+    {
+      groups.map((group) => (
+        <ul class="nav-list nav-page-group">
+          {group.map(({ label, href }) => (
+            <li>
+              <a href={href} aria-current={isActive(href) ? 'page' : undefined}>
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ))
+    }
   </nav>
 </header>
 

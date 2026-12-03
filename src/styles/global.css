@@ -24,10 +24,11 @@
   --fs-prose: 1.25rem;
   --lh-prose: 1.6;
 
-  --measure-read: 48rem;
+  /* 44rem matches Jannik; 64rem matches art. prose keeps its own measure below. */
+  --measure-read: 56rem;
   --measure-wide: 64rem;
-  --measure-prose: 35rem;
-  --nav-group-separator: solid;
+  --measure-prose: 40rem;
+  --nav-row-separator: 1px solid var(--color-line);
   --pad-x: 1.5rem;
   --pad-top: 2.5rem;
   --space-section: 3.5rem;
@@ -156,6 +157,28 @@ h4 {
   max-width: calc(var(--measure-wide) + 2 * var(--pad-x));
 }
 
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  width: 100%;
+  max-width: calc(var(--measure-read) + 2 * var(--pad-x));
+  margin-inline: auto;
+  padding: 1.25rem var(--pad-x) 2rem;
+  border-top: 1px solid var(--color-line);
+  font-size: var(--fs-0);
+  color: var(--color-muted);
+}
+
+.site.wide .site-footer {
+  max-width: calc(var(--measure-wide) + 2 * var(--pad-x));
+}
+
+.site-footer time {
+  white-space: nowrap;
+}
+
 @media (min-width: 40em) {
   .main {
     padding-top: 4rem;
@@ -181,9 +204,9 @@ h4 {
   .slide-enter,
   .slide-enter-content > * {
     --enter-stage: 0;
-    --enter-step: 65ms;
+    --enter-step: 85ms;
     --enter-initial: 0ms;
-    animation: slide-enter 0.78s cubic-bezier(0.16, 1, 0.3, 1) both 1;
+    animation: slide-enter 1s cubic-bezier(0.16, 1, 0.3, 1) both 1;
     animation-delay: calc(var(--enter-initial) + var(--enter-stage) * var(--enter-step));
   }
 
@@ -358,7 +381,11 @@ h4 {
 
 .nav-list + .nav-list {
   padding-top: 0.5rem;
-  border-top: 1px var(--nav-group-separator) var(--color-line);
+}
+
+.nav-page-group + .nav-page-group {
+  padding-top: 0.4rem;
+  border-top: var(--nav-row-separator);
 }
 
 .site-nav a {
@@ -385,10 +412,6 @@ h4 {
   margin-left: -0.35rem;
 }
 
-.nav-rule {
-  display: none;
-}
-
 .nav-icon a {
   display: block;
   width: 1.25rem;
@@ -410,6 +433,11 @@ h4 {
 
   .nav-list {
     column-gap: 1rem;
+  }
+
+  .nav-page-group {
+    flex-wrap: nowrap;
+    column-gap: 0.7rem;
   }
 
 }
@@ -564,7 +592,9 @@ figcaption {
 }
 
 .publications li + li {
-  margin-top: 1.5rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-line);
 }
 
 .pub-title {
@@ -638,6 +668,14 @@ figcaption {
 
 .posts-year + .posts-year {
   margin-top: 1rem;
+}
+
+.posts-list > li + li {
+  border-top: 1px solid var(--color-line);
+}
+
+.projects li + li {
+  border-top: 1px solid var(--color-line);
 }
 
 .year-mark {
