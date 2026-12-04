@@ -67,7 +67,7 @@ npm run fetch:github
 
 ### A talk
 
-A talk is a public repository with the topic `tycho-talk` and a GitHub Pages site, either of ClouD-161803 or of `beeson-group` with ClouD-161803 at the top of its contributors, which leaves out the talks of other members of the group. Each talk is linked to its Pages site, `https://<owner>.github.io/<repository>/`, and the `homepage` field of the repository is not read, since GitHub does not update it when a repository is transferred. Before every build `scripts/fetch-talks.mjs` finds these repositories through the GitHub search API, reads the head of the `index.html` of each deck, and writes the list into `src/data/talks.json`, which is committed. The title of a talk is the `<title>` of its deck, and its date and venue are given by two meta tags in the same head.
+A talk is a public repository with the topic `tycho-talk` and a GitHub Pages site, either of ClouD-161803 or of `beeson-group` with ClouD-161803 at the top of its contributors, hence the talks of other members of the group are not listed. Each talk is linked to its Pages site, `https://<owner>.github.io/<repository>/`, and the `homepage` field of the repository is not read, since GitHub does not update it when a repository is transferred. Before every build `scripts/fetch-talks.mjs` finds these repositories through the GitHub search API, reads the head of the `index.html` of each deck, and writes the list into `src/data/talks.json`, which is committed. The title of a talk is the `<title>` of its deck, and its date and venue are given by two meta tags in the same head.
 
 ```html
 <meta name="talk-date" content="2026-11-09">
