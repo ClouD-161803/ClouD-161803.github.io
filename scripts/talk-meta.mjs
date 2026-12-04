@@ -25,3 +25,15 @@ export function parseTalkHead(html) {
     venue: meta('talk-venue'),
   };
 }
+
+// the Pages site of a repository. the homepage field is not read, since GitHub does not update it when
+// a repository is transferred to another owner
+export function pagesUrl(repo) {
+  return `https://${repo.owner.login.toLowerCase()}.github.io/${repo.name}/`;
+}
+
+// a talk of an organization is listed only if the user leads its list of contributors. the talks of
+// other members are thus left out
+export function isTalkOf(user, repo, contributors) {
+  return repo.owner.login === user || contributors[0]?.login === user;
+}

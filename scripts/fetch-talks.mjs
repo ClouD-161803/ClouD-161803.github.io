@@ -1,15 +1,16 @@
-// refreshes src/data/talks.json with every public repository of ClouD-161803 that has the topic
-// `talk` and a GitHub Pages site. the listing is read from the head of the deck's index.html (see
+// refreshes src/data/talks.json with every public repository with the topic `tycho-talk` and a GitHub
+// Pages site, of ClouD-161803 or of beeson-group with ClouD-161803 as its top contributor. the listing is read from the head of the deck's index.html (see
 // talk-meta.mjs). a failed request keeps the cached file or entry and the script still exits 0, hence
 // a build without network passes
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseTalkHead } from './talk-meta.mjs';
+import { isTalkOf, pagesUrl, parseTalkHead } from './talk-meta.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const talksPath = path.join(root, 'src/data/talks.json');
-const owner = 'ClouD-161803';
+const user = 'ClouD-161803';
+const org = 'beeson-group';
 const apiBase = process.env.GITHUB_API_BASE ?? 'https://api.github.com';
 const rawBase = process.env.GITHUB_RAW_BASE ?? 'https://raw.githubusercontent.com';
 
@@ -37,6 +38,12 @@ async function fetchHead(url) {
   return text;
 }
 
+async function fetchJson(url) {
+  const response = await fetch(url, { headers, signal: AbortSignal.timeout(15000) });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+
 let previous = [];
 try {
   previous = JSON.parse(await readFile(talksPath, 'utf8'));
@@ -45,13 +52,8 @@ const previousByRepo = new Map(previous.map((talk) => [talk.repo, talk]));
 
 let repos;
 try {
-  const query = encodeURIComponent(`topic:talk user:${owner}`);
-  const response = await fetch(`${apiBase}/search/repositories?q=${query}&per_page=100`, {
-    headers,
-    signal: AbortSignal.timeout(15000),
-  });
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  repos = (await response.json()).items.filter((repo) => !repo.private && repo.has_pages);
+  const query = encodeURIComponent(`topic:tycho-talk user:${user} org:${org}`);
+  repos = (await fetchJson(`${apiBase}/search/repositories?q=${query}&per_page=100`)).items.filter((repo) => !repo.private && repo.has_pages);
 } catch (error) {
   console.warn(`fetch-talks: search failed (${error instanceof Error ? error.message : error}), ${previous.length} cached talks kept`);
   process.exit(0);
@@ -60,10 +62,12 @@ try {
 const talks = [];
 for (const repo of repos) {
   try {
+    const contributors = repo.owner.login === user ? [] : await fetchJson(`${apiBase}/repos/${repo.full_name}/contributors?per_page=1`);
+    if (!isTalkOf(user, repo, contributors)) continue;
     const head = parseTalkHead(await fetchHead(`${rawBase}/${repo.full_name}/${repo.default_branch}/index.html`));
     talks.push({
       repo: repo.full_name,
-      url: repo.homepage || `https://${repo.owner.login.toLowerCase()}.github.io/${repo.name}/`,
+      url: pagesUrl(repo),
       title: head.title ?? repo.description ?? repo.name,
       // without a talk-date tag, the day the repository was made stands in for the day of the talk
       date: head.date ?? repo.created_at.slice(0, 10),
