@@ -18,10 +18,12 @@ export function previewOf(html) {
   return null;
 }
 
-// pickPreview returns the preview of a demo: the slide variant, or else the page, set by previewOf. a slide
-// variant whose viewer is made in a script is taken unchanged. null is returned for a page whose viewer is
-// made in a script and that has no slide variant, since such a page is its own preview: it is loaded on the
-// stage with ?preview in its address, and trims its controls itself
-export function pickPreview({ slide, page }) {
+// pickPreview returns the preview of a demo. the file <slug>-preview.html of the release is taken unchanged.
+// without it, the slide variant, or else the page, is set by previewOf, and a slide variant whose viewer is
+// made in a script is taken unchanged. null is returned for a page whose viewer is made in a script and that
+// has neither file, since such a page is its own preview: it is loaded on the stage with ?preview in its
+// address, and trims its controls itself
+export function pickPreview({ preview, slide, page }) {
+  if (preview !== undefined) return preview;
   return previewOf(slide ?? page) ?? slide ?? null;
 }
