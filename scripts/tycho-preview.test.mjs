@@ -27,12 +27,14 @@ test('previewOf returns null for a page whose viewer is made in a script', () =>
   assert.equal(previewOf('<body><script type="module">document.body.append(document.createElement("tycho-viewer")); // <tycho-viewer></script></body>'), null);
 });
 
-test('pickPreview takes the slide variant, then the page, and returns null for a page that is its own preview', () => {
+test('pickPreview takes the preview of the release, then the slide variant, then the page, and returns null for a page that is its own preview', () => {
   const page = '<tycho-viewer data-page>';
   const slide = '<tycho-viewer data-slide>';
+  assert.equal(pickPreview({ preview: '<p>made by hand</p>', slide, page }), '<p>made by hand</p>');
   assert.equal(pickPreview({ slide, page }), '<tycho-viewer data-slide minimal="slide" autoplay noexport>');
   assert.equal(pickPreview({ page }), '<tycho-viewer data-page minimal="slide" autoplay noexport>');
   const scripted = '<script>document.body.append(document.createElement("tycho-viewer"))</script>';
   assert.equal(pickPreview({ page: scripted }), null);
+  assert.equal(pickPreview({ preview: '<p>made by hand</p>', page: scripted }), '<p>made by hand</p>');
   assert.equal(pickPreview({ slide: scripted, page }), scripted);
 });
