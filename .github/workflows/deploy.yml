@@ -39,6 +39,9 @@ jobs:
       - run: npm run build
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # the tests are run after the build, since the built art page in dist/ is read by
+      # scripts/art-page.test.mjs
+      - run: npm test
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
