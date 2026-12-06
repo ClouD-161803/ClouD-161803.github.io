@@ -1,9 +1,10 @@
 // downloads the pages listed in src/data/tycho.json from the latest release of beeson-group/tycho into
 // public/tycho/<slug>/, which is gitignored. each page is saved as index.html, and its preview as
 // preview.html. the still of the page, <slug>.png, is saved as poster.webp for the stage on a touch
-// screen, and as thumb.webp, 512 px wide, for the row of demos. the preview is
-// <slug>-preview.html when one is attached, and is made from <slug>-slide.html or from the page
-// otherwise (see tycho-preview.mjs). the folder of a demo missing from the release is deleted. after a failed request the files of an earlier run are kept
+// screen, and as thumb.webp, 512 px wide, for the row of demos. the preview is made from
+// <slug>-slide.html or from the page (see tycho-preview.mjs). a page that is its own preview is not
+// saved a second time, and the stage loads its index.html with ?preview (see src/pages/tycho.astro).
+// the folder of a demo missing from the release is deleted. after a failed request the files of an earlier run are kept
 // and the script exits with 0, hence a build without network still passes
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -52,12 +53,13 @@ for (const { slug } of demos) {
     const page = await download(assets.get(`${slug}.html`));
     const poster = await download(assets.get(`${slug}.png`));
     const text = async (name) => (assets.has(name) ? (await download(assets.get(name))).toString('utf8') : undefined);
-    const preview = pickPreview({ preview: await text(`${slug}-preview.html`), slide: await text(`${slug}-slide.html`), page: page.toString('utf8') });
+    const preview = pickPreview({ slide: await text(`${slug}-slide.html`), page: page.toString('utf8') });
     await mkdir(dir, { recursive: true });
     await writeFile(path.join(dir, 'index.html'), page);
     await sharp(poster).webp({ quality: 90 }).toFile(path.join(dir, 'poster.webp'));
     await sharp(poster).resize(512).webp({ quality: 85 }).toFile(path.join(dir, 'thumb.webp'));
-    await writeFile(path.join(dir, 'preview.html'), preview);
+    if (preview === null) await rm(path.join(dir, 'preview.html'), { force: true });
+    else await writeFile(path.join(dir, 'preview.html'), preview);
     shown.push(slug);
   } catch (error) {
     console.warn(`fetch-tycho: ${slug} not downloaded (${reason(error)}), the earlier download is kept`);

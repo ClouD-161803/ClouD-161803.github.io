@@ -8,8 +8,12 @@ import demos from '../data/tycho.json';
 
 // the pages are downloaded before the build (see scripts/fetch-tycho.mjs), and a demo is shown only if
 // its page is in the latest TyCHO release. the first demo is on the stage in the HTML, and the demo
-// named in the URL hash is put on the stage once the page has loaded
-const shown = demos.filter((demo) => existsSync(path.join(process.cwd(), 'public/tycho', demo.slug, 'index.html')));
+// named in the URL hash is put on the stage once the page has loaded. the preview of a demo is its
+// preview.html, or the page itself with ?preview in its address when a preview was not saved
+const saved = (demo: { slug: string }, file: string) => existsSync(path.join(process.cwd(), 'public/tycho', demo.slug, file));
+const shown = demos
+  .filter((demo) => saved(demo, 'index.html'))
+  .map((demo) => ({ ...demo, preview: saved(demo, 'preview.html') ? 'preview.html' : 'index.html?preview' }));
 const first = shown[0];
 ---
 
@@ -181,7 +185,7 @@ const first = shown[0];
 </style>
 
 <script>
-  type Demo = { slug: string; title: string; description: string };
+  type Demo = { slug: string; title: string; description: string; preview: string };
   let controller: AbortController | undefined;
 
   // the stage is the only live viewer. its iframe is loaded within 200 px of the viewport, and on a
@@ -242,7 +246,7 @@ const first = shown[0];
         },
         { once: true },
       );
-      frame.src = `/tycho/${current.slug}/preview.html`;
+      frame.src = `/tycho/${current.slug}/${current.preview}`;
       pending = frame;
       screen.prepend(frame);
     }
