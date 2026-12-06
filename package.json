@@ -10,6 +10,8 @@
     "prebuild": "node scripts/fetch-github.mjs && node scripts/fetch-talks.mjs && node scripts/fetch-tycho.mjs && node scripts/fetch-playlists.mjs",
     "build": "astro build",
     "preview": "astro preview",
+    "test": "node --test scripts/*.test.mjs src/lib/*.test.mjs",
+    "check": "npm run build && npm test",
     "import:photography": "node scripts/import-photography.mjs",
     "import:art": "node scripts/import-art.mjs",
     "fetch:github": "node scripts/fetch-github.mjs",
