@@ -1,6 +1,4 @@
 ---
-// the row of page names that a group of pages shares, in the place of the page title. the current
-// page is the h1, and the others are links at low opacity
 interface Props {
   current: string;
 }
@@ -25,8 +23,6 @@ const group = Object.values(groups).find((pages) => pages.some((page) => page.hr
 if (!group) throw new Error(`SectionNav: ${current} is not in a group`);
 const name = Object.keys(groups).find((key) => groups[key] === group);
 const other = Object.entries(groups).find(([, pages]) => pages !== group)!;
-// the groups stand in the top right in the order of the object, hence the other group is to the
-// right of a writing page and to the left of an arts page, and the arrow points that way
 const otherIsRight = Object.keys(groups).indexOf(other[0]) > Object.keys(groups).indexOf(name!);
 ---
 
@@ -52,11 +48,6 @@ const otherIsRight = Object.keys(groups).indexOf(other[0]) > Object.keys(groups)
 </nav>
 
 <script>
-  // the two rows stay in place on a switch between two pages of the same group, hence their rise-in
-  // animation is left out of the new page, and the new page is scrolled so that the first row is where
-  // it was in the window, or at the top of the window when it had been scrolled past. the router scrolls
-  // a new page to the top before astro:after-swap, and paints it after. a switch to the other group, from
-  // any other page, or back and forward in the history is left as the router does it
   let rowTop: number | undefined;
   document.addEventListener('astro:before-swap', ({ newDocument, navigationType }) => {
     rowTop = undefined;

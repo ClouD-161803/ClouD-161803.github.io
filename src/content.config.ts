@@ -9,9 +9,7 @@ const essays = defineCollection({
     date: z.coerce.date(),
     description: z.string().optional(),
     draft: z.boolean().default(false),
-    // a one-line provenance shown under the date, e.g. the course an essay was written for
     note: z.string().optional(),
-    // the rank among essays of the same date, lowest first
     order: z.number().optional(),
   }),
 });

@@ -1,4 +1,3 @@
-/* tokens. a Quartz subsite copies this block to match the site */
 :root {
   color-scheme: dark;
 
@@ -24,7 +23,6 @@
   --fs-prose: 1.25rem;
   --lh-prose: 1.6;
 
-  /* the column of text pages and of the header above them, and the column of art and photography */
   --measure-read: 44rem;
   --measure-wide: 64rem;
   --pad-x: 1.5rem;
@@ -39,7 +37,6 @@
   }
 }
 
-/* reset and base */
 *,
 *::before,
 *::after {
@@ -51,7 +48,6 @@
 }
 
 html {
-  /* the gutter is reserved on every page, hence a page too short to scroll does not shift the column */
   scrollbar-gutter: stable;
   background: var(--color-void);
   color: var(--color-text);
@@ -74,7 +70,6 @@ video {
   height: auto;
 }
 
-/* a list with a class is layout, a bare list is content */
 ul[class],
 ol[class] {
   list-style: none;
@@ -113,8 +108,6 @@ h4 {
   overflow-wrap: anywhere;
 }
 
-/* page skeleton */
-/* the skip link sits above the viewport until it takes focus */
 .skip {
   position: absolute;
   top: 1rem;
@@ -138,7 +131,6 @@ h4 {
   width: 100%;
 }
 
-/* the reading column and the wide column are centred, and the header spans the page */
 .main {
   flex: 1;
   width: 100%;
@@ -183,10 +175,6 @@ h4 {
   }
 }
 
-/* motion: content rises in with a stagger, the structure of the slide-enter of antfu.me with the
-   distance, the duration, the easing, and the step of t3.gg (20 px, 0.6 s, an overshooting ease-out, 50 ms). an element with
-   .slide-enter takes its rank from --enter-stage, and the children of .slide-enter-content take
-   theirs from their position, up to twenty. nothing moves when the visitor prefers reduced motion */
 @keyframes slide-enter {
   from {
     opacity: 0;
@@ -208,12 +196,10 @@ h4 {
     animation-delay: calc(var(--enter-initial) + var(--enter-stage) * var(--enter-step));
   }
 
-  /* the rows of SectionNav on a switch between two pages of the same group */
   .slide-enter-content > .section-stay {
     animation: none;
   }
 
-  /* the items of a list start after the block that holds them has begun to show */
   .main .slide-enter {
     --enter-initial: 120ms;
   }
@@ -303,15 +289,11 @@ h4 {
   }
 }
 
-/* the view transition between pages is a short crossfade, and the header does not take part */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 0.2s;
 }
 
-/* the orbit canvas behind the page, faded out towards the centre so that the text stays clear. it is
-   as tall as the large viewport, which stays put while the browser of a phone hides or shows its
-   toolbar, with the plain viewport height as the fallback of older browsers */
 .plum {
   position: fixed;
   top: 0;
@@ -325,9 +307,6 @@ h4 {
   mask-image: radial-gradient(circle, transparent, black);
 }
 
-/* header: on a phone or a tablet the mark at the top left of the column and the stacked icons at its top
-   right; on a wider screen the mark in the corner of the page and the twelve icons in one row along the top
-   of the column. the header keeps the text column on the wide pages too, so it does not move between them */
 .site-header {
   display: flex;
   align-items: flex-start;
@@ -384,7 +363,6 @@ h4 {
   border-top: 1px solid var(--color-line);
 }
 
-/* the social icons and the page icons share four columns */
 .nav-icons,
 .nav-page-group {
   display: grid;
@@ -408,8 +386,6 @@ h4 {
   height: 1.3rem;
 }
 
-/* the page icons start the row, the writing group and the arts group split by a vertical hairline, and the
-   social icons end it */
 @media (min-width: 59em) {
   .site-header {
     display: block;
@@ -451,7 +427,6 @@ h4 {
 }
 
 @media (min-width: 80em) {
-  /* on a wide screen the mark stays in the corner while the page scrolls, as a way home */
   .site-mark {
     position: fixed;
   }
@@ -490,7 +465,6 @@ h4 {
   height: 100%;
 }
 
-/* the row of page names shared by a group of pages */
 .section-nav {
   display: flex;
   flex-wrap: wrap;
@@ -528,7 +502,6 @@ h4 {
   opacity: 1;
 }
 
-/* the quiet line under the row that points at the other group */
 .section-other {
   display: flex;
   flex-wrap: wrap;
@@ -560,7 +533,6 @@ h4 {
   }
 }
 
-/* page furniture */
 .page-title {
   font-size: var(--fs-4);
 }
@@ -585,7 +557,6 @@ h4 {
   color: var(--color-subtle);
 }
 
-/* images sit on a thin surface frame, in prose and in galleries alike */
 .frame,
 .portrait,
 .prose img {
@@ -601,7 +572,6 @@ figcaption {
   color: var(--color-subtle);
 }
 
-/* about page */
 .intro {
   display: grid;
   max-width: var(--measure-read);
@@ -683,7 +653,6 @@ figcaption {
   margin-top: 2rem;
 }
 
-/* the research group line under the name on the about page, and the CV line under the publications heading */
 .affiliation {
   display: flex;
   align-items: center;
@@ -711,12 +680,10 @@ figcaption {
   height: 2.25rem;
 }
 
-/* blog list */
 .posts {
   margin-top: 1rem;
 }
 
-/* each year is a group with the year drawn large and faint behind its first entries */
 .posts-year {
   position: relative;
   padding-top: 3.5rem;
@@ -767,7 +734,6 @@ figcaption {
   text-underline-offset: 0.2em;
 }
 
-/* one post */
 .post-note {
   margin-top: 0.5rem;
   font-size: var(--fs-1);
@@ -785,7 +751,6 @@ figcaption {
   color: var(--color-subtle);
 }
 
-/* prose, the reading styles for a Markdown body */
 .prose {
   max-width: var(--measure-read);
   font-family: var(--font-serif);
@@ -853,7 +818,6 @@ figcaption {
   border-radius: 3px;
 }
 
-/* the !important overrides the inline background that Shiki writes on each code block */
 .prose pre {
   font-family: var(--font-code);
   font-size: var(--fs-1);
@@ -906,7 +870,6 @@ figcaption {
   text-align: right;
 }
 
-/* a short label after a line of text, e.g. the exhibition on the museum line of an art post */
 .tag {
   display: inline-block;
   padding: 0 0.5em;
