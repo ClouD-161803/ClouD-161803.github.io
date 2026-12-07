@@ -148,7 +148,14 @@ const playlists = data.playlists.filter((playlist) => !('hidden' in playlist && 
     );
 
     const load = (frame: HTMLIFrameElement) => {
-      frame.addEventListener('load', () => setTimeout(() => show(frame), 2000), { once: true });
+      frame.addEventListener(
+        'load',
+        () => {
+          const timer = setTimeout(() => show(frame), 2000);
+          signal.addEventListener('abort', () => clearTimeout(timer));
+        },
+        { once: true, signal },
+      );
       frame.src = frame.dataset.src!;
       delete frame.dataset.src;
     };
