@@ -3,7 +3,6 @@ export interface NavItem {
   href: string;
 }
 
-// later sections of the site append their item here
 export const nav: NavItem[] = [
   { label: 'about', href: '/' },
   { label: 'research', href: '/research/' },

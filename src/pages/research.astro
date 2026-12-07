@@ -3,7 +3,6 @@ import Base from '../layouts/Base.astro';
 import SectionNav from '../components/SectionNav.astro';
 import publications from '../data/publications.json';
 
-// keep newest work first, then group the papers by their publication year
 const sorted = [...publications].sort((a, b) => b.date.localeCompare(a.date));
 const years = new Map<number, typeof sorted>();
 for (const pub of sorted) years.set(pub.year, [...(years.get(pub.year) ?? []), pub]);
@@ -35,7 +34,6 @@ for (const pub of sorted) years.set(pub.year, [...(years.get(pub.year) ?? []), p
 </Base>
 
 <style>
-  /* the section rule in global.css adds the section gap above the publications list, which a page title does not want */
   .publications {
     margin-top: 0;
   }

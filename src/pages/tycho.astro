@@ -6,10 +6,6 @@ import SectionNav from '../components/SectionNav.astro';
 import TychoPicks from '../components/TychoPicks.astro';
 import demos from '../data/tycho.json';
 
-// the pages are downloaded before the build (see scripts/fetch-tycho.mjs), and a demo is shown only if
-// its page is in the latest TyCHO release. the first demo is on the stage in the HTML, and the demo
-// named in the URL hash is put on the stage once the page has loaded. the preview of a demo is its
-// preview.html, or the page itself with ?preview in its address when a preview was not saved
 const saved = (demo: { slug: string }, file: string) => existsSync(path.join(process.cwd(), 'public/tycho', demo.slug, file));
 const shown = demos
   .filter((demo) => saved(demo, 'index.html'))
@@ -56,7 +52,6 @@ const first = shown[0];
     margin-top: 2.5rem;
   }
 
-  /* 12 px is the corner radius of the embeds on the music page */
   .stage-screen {
     position: relative;
     aspect-ratio: 16 / 9;
@@ -83,8 +78,6 @@ const first = shown[0];
     display: none;
   }
 
-  /* a preview is drawn at the back while it loads, and in front once it has drawn. it is transparent at
-     the back only when no other preview is in front of it */
   .stage-screen :global(iframe) {
     display: block;
     z-index: 1;
@@ -135,7 +128,6 @@ const first = shown[0];
     border-radius: 12px;
   }
 
-  /* the global figcaption style is meant for a small gray line, and this one is the title block */
   .stage-caption {
     display: grid;
     grid-template-areas: 'title' 'description' 'open';
@@ -145,7 +137,6 @@ const first = shown[0];
     color: var(--color-subtle);
   }
 
-  /* the weight of the names on the music page and of the titles in the index below */
   .stage-title {
     grid-area: title;
     font-size: var(--fs-3);
@@ -188,14 +179,6 @@ const first = shown[0];
   type Demo = { slug: string; title: string; description: string; preview: string };
   let controller: AbortController | undefined;
 
-  // the stage is the only live viewer. its iframe is loaded within 200 px of the viewport, and on a
-  // touch screen only after a tap on the poster. the poster is shown again once the stage is out of
-  // view, hence a visitor who scrolls the page with a finger never ends up inside the viewer. on a
-  // desktop the stage shows no poster, and a preview is only shown once it has drawn (see drawn): the
-  // first one fades in, and the next one is drawn under the one on view, which is removed only then. the
-  // viewer is kept out of the tab order, since a keyboard user would otherwise tab through dozens of its
-  // controls before reaching the links below, and every control is on the full page. setup is bound on
-  // the first parse and on every page load, since pages are swapped in place on navigation (ClientRouter)
   function setup() {
     const stage = document.querySelector<HTMLElement>('[data-stage]');
     if (!stage || stage.dataset.bound !== undefined) return;
@@ -258,8 +241,6 @@ const first = shown[0];
       cover.hidden = armed;
     }
 
-    // the main thread is busy while a preview is parsed, and a smooth scroll stutters meanwhile. hence
-    // after a pick below the stage, the viewer is loaded only once the scroll up to the stage has ended
     function show(demo: Demo, afterScroll = false) {
       if (demo === current && (pending ?? shown)) return;
       current = demo;
@@ -326,9 +307,6 @@ const first = shown[0];
     show(fromHash());
   }
 
-  // a preview has drawn once the viewer of its page has a canvas and three more frames have passed. the
-  // frames of a page out of view are not run, hence each wait is cut short after 100 ms, and the whole
-  // wait after 4 s
   async function drawn(frame: HTMLIFrameElement) {
     const inner = frame.contentWindow;
     if (!inner) return;
@@ -342,8 +320,6 @@ const first = shown[0];
     for (let i = 0; i < 3; i++) await tick();
   }
 
-  // wheel events are kept from the viewer until a click in it, and again once the pointer is outside
-  // it. hence a visitor who turns the wheel over the stage scrolls the page instead of zooming the view
   function guardWheel(frame: HTMLIFrameElement) {
     const inner = frame.contentWindow;
     if (!inner) return;

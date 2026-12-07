@@ -1,11 +1,7 @@
 ---
 import { nav } from '../data/nav';
-// his monogram, traced from a pen drawing, which writes itself on stroke by stroke inside the svg.
-// tools/writeon-band.js in website-assets/signature/, beside the checkout, generates the file
 import Signature from '../assets/signature.svg';
-// the page icons are Phosphor Icons in the light weight (MIT), apart from three drawn to its stroke: the
-// hammer of Lucide (ISC) at a thinner stroke, the quill of Remix Icon with its outline thinned by a mask,
-// and the Saturn of TyCHO, with a smaller ball and a wider ring than the Phosphor planet
+// the page icons are Phosphor Icons (MIT), apart from the hammer of Lucide (ISC) and the quill of Remix Icon (Apache 2.0)
 import RocketLaunch from '../assets/icons/rocket-launch.svg';
 import Hammer from '../assets/icons/hammer.svg';
 import Quill from '../assets/icons/quill.svg';
@@ -15,9 +11,6 @@ import Palette from '../assets/icons/palette.svg';
 import MusicNote from '../assets/icons/music-note.svg';
 import Saturn from '../assets/icons/saturn.svg';
 
-// the social icons, then the writing group and the arts group of page icons, which the stylesheet stacks on a
-// phone and lines up in one row on a wider screen. the about page is reached through the mark and does not
-// have an icon here
 const pageIcons: Record<string, typeof RocketLaunch> = {
   '/research/': RocketLaunch,
   '/projects/': Hammer,
@@ -106,11 +99,6 @@ const icons = [
 </header>
 
 <script>
-  // the signature is moved into each new page (transition:persist), and a browser without moveBefore starts
-  // the CSS animations of a moved element over. hence its animations get back the start time they had, in
-  // the same task as the move, so that no frame shows it starting over. it sits outside the box of the
-  // header in the corner of the page, hence its own transition name, so that the snapshot of the header
-  // does not have to carry it
   const animations = () =>
     document.querySelector('.site-mark')?.getAnimations({ subtree: true }).filter((a) => a instanceof CSSAnimation) ?? [];
   document.addEventListener('astro:before-swap', (event) => {

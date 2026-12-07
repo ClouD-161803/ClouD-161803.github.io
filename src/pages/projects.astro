@@ -16,7 +16,6 @@ interface Repo {
   homepage: string | null;
 }
 
-// the page reads only the committed cache, hence a build without network still passes
 const repos = cache as Record<string, Repo | undefined>;
 
 function monthYear(iso: string): string {
@@ -42,7 +41,6 @@ const rows = projects.map((project) => {
   return {
     name: project.name,
     href: repo?.html_url ?? `https://github.com/${key}`,
-    // an empty repository has neither, and the row fills itself once GitHub reports content
     ready: Boolean(description || language),
     description,
     language,
@@ -136,7 +134,6 @@ for (const row of rows) {
     font-variant-numeric: tabular-nums;
   }
 
-  /* the posts list that carries the year marks styles its links as padded rows */
   .project-meta a {
     display: inline;
     padding-block: 0;

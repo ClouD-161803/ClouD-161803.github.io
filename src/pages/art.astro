@@ -14,7 +14,6 @@ const assets = import.meta.glob<{ default: ImageMetadata }>('/src/assets/art/**/
 const asset = (file: string) => assets[`/src/assets/art/${file}`].default;
 const sizes =
   '(min-width: 67rem) 20.7rem, (min-width: 52rem) calc((100vw - 5rem) / 3), (min-width: 32rem) calc((100vw - 4rem) / 2), calc(100vw - 3rem)';
-// the link holds only the image, hence the alt names the link
 const heading = (post: Post) =>
   post.title ? `${post.title}, ${post.artist}, ${post.year}` : post.caption.split('\n')[0];
 ---
@@ -26,7 +25,6 @@ const heading = (post: Post) =>
   <ul class="covers">
     {
       posts.map((post, i) => (
-        // Safari on an iPhone crashed with every cover animating, hence only the first twelve animate
         <li class:list={{ 'slide-enter': i < 12 }} style={i < 12 ? `--enter-stage:${i}` : undefined}>
           <a href={`/art/${post.key}/`}>
             <Image

@@ -1,7 +1,3 @@
----
-// a native dialog that opens the full rendition behind every `a[data-lightbox]` on the page, with the
-// link's data-alt and data-caption. include it once per page, after the galleries
----
 
 <dialog class="lightbox" aria-labelledby="lightbox-caption">
   <button class="lightbox-close" type="button">close</button>
@@ -16,7 +12,6 @@
 </dialog>
 
 <script>
-  // the page is swapped by the client router, hence the dialog and the links are looked up on every page load
   function setup() {
   const dialog = document.querySelector<HTMLDialogElement>('dialog.lightbox');
   const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[data-lightbox]'));
@@ -37,7 +32,6 @@
       const link = links[i];
       if (!link) return;
       index = i;
-      // closing returns focus to the photograph last on show, not to the one first clicked
       opener = link;
       image.src = link.href;
       image.alt = link.dataset.alt ?? '';
@@ -46,7 +40,6 @@
       const focused = document.activeElement;
       previousButton.hidden = i === 0;
       nextButton.hidden = i === links.length - 1;
-      // a step button hidden while focused would drop the focus on the body
       if ((focused === previousButton && previousButton.hidden) || (focused === nextButton && nextButton.hidden)) {
         closeButton.focus();
       }
@@ -65,7 +58,6 @@
     previousButton.addEventListener('click', () => show(index - 1));
     nextButton.addEventListener('click', () => show(index + 1));
 
-    // a click anywhere but on the image, its caption, or a button closes the dialog
     dialog.addEventListener('click', (event) => {
       const target = event.target as Element;
       if (!target.closest('img, figcaption, button')) dialog.close();
@@ -85,7 +77,6 @@
       { passive: true },
     );
 
-    // a mostly horizontal swipe past the threshold steps through the list
     dialog.addEventListener(
       'touchend',
       (event) => {
@@ -156,7 +147,6 @@
     cursor: default;
   }
 
-  /* on a narrow screen the step buttons sit in a row under the caption */
   .lightbox-steps {
     display: flex;
     flex: none;
@@ -184,7 +174,6 @@
     right: 1.5rem;
   }
 
-  /* from 64rem they sit at the edges of the figure, in the padding beside the photograph */
   @media (min-width: 64rem) {
     .lightbox-figure {
       padding-inline: 8rem;

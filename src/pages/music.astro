@@ -6,7 +6,6 @@ import data from '../data/playlists.json';
 import cards from '../data/playlist-cards.json';
 
 const { profile } = data;
-// a playlist with hidden: true stays in the list but off the page
 const playlists = data.playlists.filter((playlist) => !('hidden' in playlist && playlist.hidden));
 ---
 
@@ -66,7 +65,6 @@ const playlists = data.playlists.filter((playlist) => !('hidden' in playlist && 
     }
   }
 
-  /* the caption sits above the frame, hence the global figcaption top margin is replaced by a bottom one */
   .playlist-caption {
     display: flex;
     flex-direction: column;
@@ -94,8 +92,6 @@ const playlists = data.playlists.filter((playlist) => !('hidden' in playlist && 
     color: var(--color-subtle);
   }
 
-  /* 12 px matches the corner radius of Spotify's own frame. the player is drawn over the card once it
-     is ready, and the card shows through it until then */
   .playlist-frame {
     position: relative;
     height: 352px;
@@ -125,11 +121,6 @@ const playlists = data.playlists.filter((playlist) => !('hidden' in playlist && 
 </style>
 
 <script>
-  // the embeds take their source as they come within 400 px of the viewport, so that a visit
-  // does not ask Spotify's edge for thirteen players at once, which it answers with 406 after a
-  // burst, and so that the browser's own lazy attribute, which breaks the embed in some browsers,
-  // is not needed. a player is shown once it posts that it is ready, or 2 s after its page has loaded
-  // when it never does. bound on every page load, since the client router swaps the page
   let controller: AbortController | undefined;
 
   function setup() {
