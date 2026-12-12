@@ -14,6 +14,6 @@ The signature in the top left corner is `src/assets/signature.svg`, generated wi
 
 The orbits behind every page are traced on a canvas by `traceOrbits` in `src/lib/orbits.ts`, with one scene per visit. The canvas is left blank for a visitor who prefers reduced motion.
 
-The site is dark in both appearances, since `color-scheme: dark` is set, hence a snapshot in light mode is expected to look the same as one in dark mode. The tokens at the top of `src/styles/global.css` are copied by a Quartz subsite.
+The site is dark in both appearances, since `color-scheme: dark` is set, hence a snapshot in light mode is expected to look the same as one in dark mode.
 
 On a phone, the signature and the stacked header icons share the top of the column. From 59em the icons stand in one row, and from 80em the signature stays in the corner while the page scrolls.
