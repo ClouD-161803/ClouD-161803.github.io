@@ -8,12 +8,12 @@ test('parseTalkHead reads the title, the date, and the venue', () => {
 <title>Tracking bifurcations
   of periodic-orbit families</title>
 <meta name="talk-date" content="2026-11-09">
-<meta content="Beeson group meeting, Princeton &amp; friends" name="talk-venue">
+<meta content="Beeson Group meeting, Princeton &amp; friends" name="talk-venue">
 </head><body><meta name="talk-date" content="1999-01-01"></body></html>`;
   assert.deepEqual(parseTalkHead(html), {
     title: 'Tracking bifurcations of periodic-orbit families',
     date: '2026-11-09',
-    venue: 'Beeson group meeting, Princeton & friends',
+    venue: 'Beeson Group meeting, Princeton & friends',
   });
 });
 
