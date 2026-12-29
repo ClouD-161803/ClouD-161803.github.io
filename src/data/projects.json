@@ -1,8 +1,11 @@
 [
+  { "owner": "ClouD-161803", "name": "underleaf", "description": null },
+  { "owner": "ClouD-161803", "name": "cstack", "description": null },
+  { "owner": "ClouD-161803", "name": "qwen-writer", "description": null },
   { "owner": "ClouD-161803", "name": "dykstra-projection", "description": null },
   { "owner": "ClouD-161803", "name": "solar-system-matlab", "description": null },
   { "owner": "ClouD-161803", "name": "operation-midnight-hammer-stk", "description": null },
   { "owner": "beeson-group", "name": "tycho", "description": null },
-  { "owner": "beeson-group", "name": "slides", "description": null },
+  { "owner": "beeson-group", "name": "tycho-talk", "description": null },
   { "owner": "beeson-group", "name": "pydylan", "description": null }
 ]
